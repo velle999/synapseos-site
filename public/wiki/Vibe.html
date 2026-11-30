@@ -123,7 +123,7 @@ confirmations.</p>
 </tr>
 <tr>
 <td><code>vibe voice</code></td>
-<td>read answers aloud, and take dictation — also what the <a href="/wiki/syn-speak">screen reader</a> speaks through, so the desktop has one voice</td>
+<td>read answers aloud, take dictation, and check the microphone (<code>vibe voice level</code>) — also what the <a href="/wiki/syn-speak">screen reader</a> speaks through, so the desktop has one voice</td>
 </tr>
 <tr>
 <td><code>vibe wake on|off</code></td>
@@ -223,6 +223,18 @@ changes while it is listening — a window you cannot see is not a disclosure th
 the microphone is open.</p>
 <p>The listener ships <strong>disabled</strong>, and an update never turns it on. The switches
 are in the control panel and in <code>syn-settings</code>, and the wake words are yours.</p>
+<p>When a line wakes it, a short chime plays and the assistant button changes: a
+blinking speech bubble while it works on the answer, a speaker while it says it,
+the microphone again once it is listening. With the chat window closed, a
+notification shows the words it heard and is replaced by the answer. No chime
+means it did not catch its name. <code>chime = off</code> in <code>~/.config/synui/wake.state</code>
+silences it, and <code>chime = bell</code> (any sound-theme name, or a file) changes it.</p>
+<p>Hands-free, anything that would ask first (a command, a file write, a setting)
+is not done; a notification names it, and you can ask again in the chat window.</p>
+<p><code>vibe voice level</code> checks your microphone the way the assistant hears it: a live
+meter for 8 seconds, then <em>good</em>, <em>too quiet</em>, <em>too loud</em>, <em>silent</em>, or <em>the room
+never reads as quiet</em> (music or a fan loud enough to count as speech). The bar's
+mixer also shows a live meter under each input device.</p>
 <h2 id="backends">Backends</h2>
 <div class="hl"><pre><span></span><code>vibe<span class="w"> </span>provider<span class="w"> </span>anthropic<span class="w">          </span><span class="c1"># persisted for the next start</span>
 <span class="nv">VIBE_BACKEND</span><span class="o">=</span>ollama<span class="w"> </span>vibe<span class="w">         </span><span class="c1"># or per-invocation</span>
