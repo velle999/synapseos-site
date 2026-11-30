@@ -98,7 +98,7 @@
       <p class="eyebrow">Customising it</p>
       <h1>The Desktop</h1>
       <p class="wiki-meta">
-        <a href="https://github.com/velle999/SYNAPSE/wiki/The-Desktop/_edit" rel="noopener">Edit on GitHub</a> &middot; last edited <time datetime="2026-10-26">2026-10-26</time>
+        <a href="https://github.com/velle999/SYNAPSE/wiki/The-Desktop/_edit" rel="noopener">Edit on GitHub</a> &middot; last edited <time datetime="2026-11-29">2026-11-29</time>
       </p>
 
       <div class="wiki-body">
@@ -453,6 +453,8 @@ between. On the desktop the same walk is <code>synctl layout next</code>, or a b
 publishes the lock wallpaper: the greeter runs as another account and can read
 neither your config nor your home. A brand-new install therefore logs in once on
 the system layout before the login screen knows about the second one.</p>
+<p>Your <strong>monitor arrangement and display mode</strong> are published the same way, so the
+login screen lights the same screens as your desktop, in the same places.</p>
 <h3 id="do-not-disturb">Do Not Disturb</h3>
 <p><code>Super</code>+<code>Shift</code>+<code>M</code> hides the toasts <strong>and</strong> mutes the chime. Suppressing only
 the drawing would leave the half people actually notice. Its own confirmation
@@ -844,6 +846,9 @@ back off when you unplug. On a laptop the <strong>display key</strong> (<code>XF
 not make you open a menu on the screen you are trying to switch off. The
 control panel's <em>Display ▸ Screens</em> row and <code>synctl dispatch display_mode
 [name]</code> are the other two.</p>
+<p><strong>The login screen uses the same mode and arrangement.</strong> With <code>external</code> set and
+a monitor plugged in, the laptop panel stays dark at the login screen too, and
+the login prompt is on the external monitor.</p>
 <blockquote>
 <p><strong>A disabled output stays in the compositor's layout.</strong> wlroots' "which screen
 is at this point" answers for a dark screen as readily as a lit one, so saved

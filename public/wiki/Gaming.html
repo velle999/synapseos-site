@@ -61,6 +61,7 @@
 <li><a href="#game-mode">Game mode</a></li>
 <li class="sub"><a href="#what-triggers-it">What triggers it</a></li>
 <li class="sub"><a href="#what-it-does-while-a-game-is-up">What it does while a game is up</a></li>
+<li class="sub"><a href="#the-mouse-lock">The mouse lock</a></li>
 <li class="sub"><a href="#the-exclusion-list">The exclusion list</a></li>
 <li class="sub"><a href="#settings">Settings</a></li>
 <li><a href="#launching-a-game-syn-game">Launching a game: syn game</a></li>
@@ -86,7 +87,7 @@
       <p class="eyebrow">Using it</p>
       <h1>Gaming</h1>
       <p class="wiki-meta">
-        <a href="https://github.com/velle999/SYNAPSE/wiki/Gaming/_edit" rel="noopener">Edit on GitHub</a> &middot; last edited <time datetime="2026-10-02">2026-10-02</time>
+        <a href="https://github.com/velle999/SYNAPSE/wiki/Gaming/_edit" rel="noopener">Edit on GitHub</a> &middot; last edited <time datetime="2026-11-29">2026-11-29</time>
       </p>
 
       <div class="wiki-body">
@@ -225,7 +226,22 @@ cost onto RAM and CPU is not handing the machine over.</p>
 <li><strong>Holds off the idle stages.</strong> A gamepad is not a seat input device, so to the
   compositor a controller-only session looks perfectly idle — without this the
   screen dims and then blanks mid-game.</li>
+<li><strong>Keeps the mouse on the game's screen</strong> while the game has focus. Alt-Tab, or
+  anything else that moves focus, lets go of it.</li>
 </ul>
+<h3 id="the-mouse-lock">The mouse lock</h3>
+<p>A game holds the mouse two ways: its own pointer lock, and game mode keeping the
+cursor on the game's screen. To use the mouse somewhere else — a browser on
+another monitor — <strong>with the game still focused</strong>, turn the mouse lock off:</p>
+<ul>
+<li>Click the <strong>mouse</strong> on the bar. It appears beside the game indicator whenever a
+  game, or anything else, can hold the mouse, and shows a slash while the lock is
+  off.</li>
+<li>Or run <code>synctl pointer lock off</code>. <code>synctl pointer lock on</code> turns it back on,
+  <code>synctl pointer lock toggle</code> flips it, and <code>synctl pointer lock</code> reports it.</li>
+</ul>
+<p>Turning it back on hands the mouse straight back to the game. The game does not
+need to grab it again. The lock is on at every start of the desktop.</p>
 <p>Everything is restored on exit, <strong>including when synui itself shuts down</strong>.
 Nothing reloads a released model on its own — a query while it is asleep is
 refused rather than queued behind a load — so the wake really is what brings it
@@ -269,6 +285,11 @@ substring against the app id.</p>
 <td><code>game_inhibit_idle</code></td>
 <td><code>on</code></td>
 <td>Don't dim or blank during a game</td>
+</tr>
+<tr>
+<td><code>game_confine_pointer</code></td>
+<td><code>on</code></td>
+<td>Keep the mouse on the game's screen while it has focus (Control panel ▸ Power ▸ Game mode ▸ Keep the mouse on the game's screen)</td>
 </tr>
 <tr>
 <td><code>game_ai_stop_cmd</code> / <code>game_ai_start_cmd</code></td>
