@@ -72,7 +72,7 @@
       <p class="eyebrow">Apps</p>
       <h1>Vibe</h1>
       <p class="wiki-meta">
-        <a href="https://github.com/velle999/SYNAPSE/wiki/Vibe/_edit" rel="noopener">Edit on GitHub</a> &middot; last edited <time datetime="2026-09-19">2026-09-19</time>
+        <a href="https://github.com/velle999/SYNAPSE/wiki/Vibe/_edit" rel="noopener">Edit on GitHub</a> &middot; last edited <time datetime="2026-11-30">2026-11-30</time>
       </p>
 
       <div class="wiki-body">
@@ -189,8 +189,14 @@ question put to the model, which costs a round trip and is got wrong in exactly
 the cases that matter.</p>
 <h2 id="requests-that-never-reach-a-model">Requests that never reach a model</h2>
 <p>A line that plainly names a desktop action — "open downloads", "what's in my
-documents", "lock the screen", "pc stats" — is carried out directly. No model is
-loaded, no tokens are generated, and the answer is the tool's own words.</p>
+documents", "lock the screen", "pc stats", "play steely dan" — is carried out
+directly. No model is loaded, no tokens are generated, and the answer is the
+tool's own words.</p>
+<p><strong>Music by name.</strong> "play steely dan", "play peg by steely dan" or "listen to aja"
+plays the matching songs from YouTube Music in cliamp, each song once, replacing
+whatever was playing. No YouTube account is needed. A game in your library or an
+installed app is not searched for: "play diablo" is left to the model. The same
+search is <code>syn-arcade big music yt play '&lt;words&gt;'</code>.</p>
 <p>This is not an optimisation. Measured end to end on "open downloads" with the
 model in the loop, the request reached the file manager in <strong>2 runs out of 8</strong>:
 the shipped 7B has no structured tool-calling, so the tools are prompt text and
