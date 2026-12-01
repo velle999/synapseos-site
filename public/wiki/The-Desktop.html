@@ -98,7 +98,7 @@
       <p class="eyebrow">Customising it</p>
       <h1>The Desktop</h1>
       <p class="wiki-meta">
-        <a href="https://github.com/velle999/SYNAPSE/wiki/The-Desktop/_edit" rel="noopener">Edit on GitHub</a> &middot; last edited <time datetime="2026-11-30">2026-11-30</time>
+        <a href="https://github.com/velle999/SYNAPSE/wiki/The-Desktop/_edit" rel="noopener">Edit on GitHub</a> &middot; last edited <time datetime="2026-12-01">2026-12-01</time>
       </p>
 
       <div class="wiki-body">
@@ -922,8 +922,10 @@ monitor list says so when that is what happened.</p>
 screen next to it.</p>
 <h3 id="screen-audio">Screen audio</h3>
 <p><code>hdmi_audio = auto</code> moves audio to a screen that can take it — on by default
-where it is wanted (a machine with a battery) and off where it is a nuisance (a
-desk whose monitors never leave). <code>synui-hdmi-audio(1)</code> does the graph work.</p>
+where it is wanted (a laptop) and off where it is a nuisance (a desk whose
+monitors never leave). A laptop is a machine with a battery of its own; the
+battery in a game controller, mouse or headset does not count. Set <code>on</code> or <code>off</code>
+to decide it yourself. <code>synui-hdmi-audio(1)</code> does the graph work.</p>
 <p><strong>It keys off the ALSA ELD, never the sink name.</strong> "Switch to the sink with
 <em>hdmi</em> in its name" is the obvious rule and it is wrong: a GPU advertises an
 HDMI sink per pin whether or not anything is plugged into it. A pin with a
