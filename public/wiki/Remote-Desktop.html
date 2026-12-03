@@ -262,8 +262,12 @@ PIN, <strong>Pair</strong>. Or from a terminal:</p>
 <div class="hl"><pre><span></span><code>syn-remote stream pair 1234
 </code></pre></div>
 
-<p>Each client pairs once. <code>syn-remote stream web</code> prints the address of
-sunshine's own settings page, with the user name and password to open it.</p>
+<p>Each client pairs once. If two clients are waiting to pair at the same time,
+pairing stops and lists their addresses: type the right one in the <strong>client
+address</strong> box beside the PIN, or add it after the PIN
+(<code>syn-remote stream pair 1234 192.0.2.7</code>).</p>
+<p><code>syn-remote stream web</code> prints the address of sunshine's own settings page,
+with the user name and password to open it.</p>
 <p>Moonlight asks the server for a PIN, so the server has to be running first. If
 it is not, the <strong>Pair a Moonlight client</strong> row says so and its <strong>Turn on</strong>
 button starts it. The <code>syn-remote-stream.service</code> row at the bottom of the page
