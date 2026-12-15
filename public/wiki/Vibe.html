@@ -59,6 +59,7 @@
 <li><a href="#running-it">Running it</a></li>
 <li><a href="#backends-and-what-they-cost">Backends and what they cost</a></li>
 <li><a href="#routines">Routines</a></li>
+<li><a href="#crew">Crew</a></li>
 <li><a href="#what-it-can-touch">What it can touch</a></li>
 <li><a href="#the-confirmation-gate">The confirmation gate</a></li>
 <li><a href="#modes">Modes</a></li>
@@ -132,7 +133,7 @@ confirmations.</p>
 </tr>
 <tr>
 <td><code>vibe run "&lt;task&gt;"</code></td>
-<td>one task in Agent mode, answered and printed; <code>--provider</code>, <code>--model</code>, <code>--budget &lt;usd&gt;</code>, <code>--unattended</code></td>
+<td>one task in Agent mode, answered and printed; <code>--agent &lt;member&gt;</code>, <code>--provider</code>, <code>--model</code>, <code>--budget &lt;usd&gt;</code>, <code>--unattended</code></td>
 </tr>
 <tr>
 <td><code>vibe routine</code></td>
@@ -140,7 +141,11 @@ confirmations.</p>
 </tr>
 <tr>
 <td><code>vibe jobs</code></td>
-<td>the last runs; <code>vibe jobs show &lt;id&gt;</code> gives one run's tools, cost and answer</td>
+<td>the last runs; <code>vibe jobs show &lt;id&gt;</code> gives one run's tools, crew, cost and answer</td>
+</tr>
+<tr>
+<td><code>vibe crew</code></td>
+<td>the members the assistant can hand work to — <code>add NAME --preset P</code> or <code>--role "…"</code>, <code>set</code>, <code>show</code>, <code>rm</code>, <code>presets</code>, <code>tools</code></td>
 </tr>
 <tr>
 <td><code>vibe host [name|local]</code></td>
@@ -256,6 +261,33 @@ while the computer was off happens once at the next login.</p>
 <p>In the chat window, <strong>☰ ▸ Routines</strong> lists the routines and their recent runs.
 <code>/routine</code> and <code>/jobs</code> do what the commands do, and <code>/routine run &lt;name&gt;</code>
 starts a routine in the background.</p>
+<h2 id="crew">Crew</h2>
+<div class="hl"><pre><span></span><code>vibe<span class="w"> </span>crew<span class="w"> </span>presets<span class="w">                    </span><span class="c1"># researcher, coder, reviewer, writer</span>
+vibe<span class="w"> </span>crew<span class="w"> </span>add<span class="w"> </span>researcher<span class="w"> </span>--preset<span class="w"> </span>researcher<span class="w"> </span>--provider<span class="w"> </span>openrouter
+vibe<span class="w"> </span>crew<span class="w"> </span>add<span class="w"> </span>coder<span class="w"> </span>--preset<span class="w"> </span>coder<span class="w"> </span>--provider<span class="w"> </span>claude_code<span class="w"> </span>--budget<span class="w"> </span><span class="m">0</span>.50
+vibe<span class="w"> </span>crew<span class="w"> </span>add<span class="w"> </span>ledger<span class="w"> </span>--role<span class="w"> </span><span class="s2">"keeps my budget spreadsheet in ~/money"</span><span class="w"> </span>--mode<span class="w"> </span>plan
+vibe<span class="w"> </span>crew<span class="w"> </span><span class="nb">set</span><span class="w"> </span>coder<span class="w"> </span>--model<span class="w"> </span>haiku
+vibe<span class="w"> </span>run<span class="w"> </span>--agent<span class="w"> </span>researcher<span class="w"> </span><span class="s2">"what is taking the space in ~/Videos?"</span>
+vibe<span class="w"> </span>routine<span class="w"> </span>add<span class="w"> </span>weekly<span class="w"> </span><span class="s2">"Sun 20:00"</span><span class="w"> </span><span class="s2">"what changed in ~/projects this week?"</span><span class="w"> </span>--agent<span class="w"> </span>researcher
+</code></pre></div>
+
+<p>A crew member has a name, a role, and optionally its own instructions,
+provider, model, mode, tools and budget, kept in
+<code>~/.config/synui/ai/crew/&lt;name&gt;.json</code>. Once there is a crew, the assistant can
+hand a task to a member with its <code>dispatch</code> tool, in Agent and Plan mode. The
+member works on its own backend with only the task it was given; its tool calls
+show in the window under its name, and its answer comes back to the assistant.
+<code>vibe run --agent</code> and a routine's <code>--agent</code> give a task to a member directly.</p>
+<p><strong>A member does no more than the conversation could.</strong> It works in its own mode
+or the conversation's, whichever does less, so a coder sent from a Plan turn
+reads and plans. Anything that asks first in the window asks you, naming the
+member, and in a routine it is declined as usual. A member cannot hand work on.</p>
+<p>What a member spends counts toward the job that sent it, so the per-job limit
+covers the whole crew; a member's <code>--budget</code> is a smaller limit on its share of
+each task. <code>vibe jobs</code> lists each dispatch as its own job (<code>3f2a91c0.1</code>). While
+a game is running, a member on the local model is not started.</p>
+<p>In the chat window, <strong>☰ ▸ Crew</strong> lists the crew and the presets, and <code>/crew</code>
+does what the command does.</p>
 <h2 id="what-it-can-touch">What it can touch</h2>
 <p>Alongside the file and shell tools it has always had:</p>
 <ul>
@@ -269,12 +301,15 @@ starts a routine in the background.</p>
 <li><strong><code>system_info</code></strong> — what this machine actually is, read off /proc, the DMI
   tables, <code>lspci</code> and <code>nvidia-smi</code>. A field it cannot read is left out rather
   than filled in.</li>
+<li><strong><code>dispatch</code></strong> — a task for a member of the <a href="#crew">crew</a>, offered once there
+  is one.</li>
 </ul>
 <h2 id="the-confirmation-gate">The confirmation gate</h2>
 <p>The line is <strong>does it write</strong>, not <em>is it dangerous</em>. <code>bash</code>, <code>write_file</code>,
 <code>edit_file</code>, <code>desktop_action</code>, <code>desktop_setting</code> and <code>move_file</code> pause for a
 <strong>y / n / always</strong> prompt; <code>read_file</code>, <code>glob</code>, <code>grep</code>, <code>list_dir</code>,
-<code>desktop_open</code> and <code>system_info</code> never do.</p>
+<code>desktop_open</code> and <code>system_info</code> never do. <code>dispatch</code> does not ask either: each
+tool the member reaches for passes the same gate, and the prompt names the member.</p>
 <p>Opening a folder is not a decision worth interrupting for, and a confirmation on
 harmless things trains the hand to press Enter without reading — which is what
 makes the prompt worthless on the request that matters. <code>--yolo</code> disables the
