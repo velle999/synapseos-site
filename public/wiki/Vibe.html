@@ -57,6 +57,7 @@
 <label class="toc-label" for="toc-open">On this page</label>
 <p class="wiki-toc-h">On this page</p><ul>
 <li><a href="#running-it">Running it</a></li>
+<li><a href="#backends-and-what-they-cost">Backends and what they cost</a></li>
 <li><a href="#what-it-can-touch">What it can touch</a></li>
 <li><a href="#the-confirmation-gate">The confirmation gate</a></li>
 <li><a href="#modes">Modes</a></li>
@@ -72,7 +73,7 @@
       <p class="eyebrow">Apps</p>
       <h1>Vibe</h1>
       <p class="wiki-meta">
-        <a href="https://github.com/velle999/SYNAPSE/wiki/Vibe/_edit" rel="noopener">Edit on GitHub</a> &middot; last edited <time datetime="2026-11-30">2026-11-30</time>
+        <a href="https://github.com/velle999/SYNAPSE/wiki/Vibe/_edit" rel="noopener">Edit on GitHub</a> &middot; last edited <time datetime="2026-12-14">2026-12-14</time>
       </p>
 
       <div class="wiki-body">
@@ -82,7 +83,10 @@ already resident in <code>synapd</code>, with the run of the desktop.</strong></
 live, reads and edits files, answers questions about this machine, and runs
 shell commands you confirm. Its default backend is <strong><code>synapd</code></strong>, so it reuses
 the model already loaded on the GPU: no second model, no extra VRAM, no account.
-Give it a key and it will talk to <strong>Claude</strong> or <strong>OpenAI</strong> instead.</p>
+Give it a key and it will talk to <strong>Claude</strong>, <strong>OpenAI</strong>, <strong>OpenRouter</strong>,
+<strong>Groq</strong>, <strong>DeepSeek</strong>, <strong>Mistral</strong>, <strong>Grok</strong>, <strong>Kimi</strong> or <strong>Gemini</strong> instead —
+or to <strong>Claude Code</strong> on your own Claude Code sign-in, with no key at all. The
+paid ones have a spending limit per job and per day.</p>
 <p>Upstream: <a href="https://github.com/velle999/vibe">velle999/vibe</a>. Packaged for
 SynapseOS as <code>vibe</code>.</p>
 <h2 id="running-it">Running it</h2>
@@ -111,7 +115,19 @@ confirmations.</p>
 </tr>
 <tr>
 <td><code>vibe provider [name]</code></td>
-<td>show or set the backend — <code>synapd</code>, <code>ollama</code>, <code>llama_cpp</code>, <code>anthropic</code>, <code>openai</code></td>
+<td>show or set the backend — <code>synapd</code>, <code>ollama</code>, <code>llama_cpp</code>, <code>anthropic</code>, <code>claude_code</code>, <code>openai</code>, <code>openrouter</code>, <code>groq</code>, <code>deepseek</code>, <code>mistral</code>, <code>grok</code>, <code>kimi</code>, <code>gemini</code></td>
+</tr>
+<tr>
+<td><code>vibe model [provider] [id]</code></td>
+<td>which model a provider is asked for; <code>--default</code> puts the shipped one back</td>
+</tr>
+<tr>
+<td><code>vibe models [provider]</code></td>
+<td>the provider's own list of models, asked live</td>
+</tr>
+<tr>
+<td><code>vibe spend</code></td>
+<td>what the paid backends cost today, by provider and model — and <code>log</code>, <code>limit job|day &lt;usd|off&gt;</code>, <code>price &lt;provider&gt; &lt;model&gt; &lt;in&gt; &lt;out&gt;</code></td>
 </tr>
 <tr>
 <td><code>vibe host [name|local]</code></td>
@@ -135,6 +151,71 @@ confirmations.</p>
 </tr>
 </tbody>
 </table></div>
+<h2 id="backends-and-what-they-cost">Backends and what they cost</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>backend</th>
+<th>what it is</th>
+<th>key</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>synapd</code></td>
+<td>the model already resident on the GPU — the default</td>
+<td>none</td>
+</tr>
+<tr>
+<td><code>ollama</code>, <code>llama_cpp</code></td>
+<td>a local model of your own</td>
+<td>none</td>
+</tr>
+<tr>
+<td><code>anthropic</code></td>
+<td>Claude, through the official SDK (<code>python-anthropic</code>)</td>
+<td><code>ANTHROPIC_API_KEY</code></td>
+</tr>
+<tr>
+<td><code>claude_code</code></td>
+<td>Claude Code's <code>claude -p</code>, on your own Claude Code sign-in</td>
+<td>none — sign in with <code>claude</code></td>
+</tr>
+<tr>
+<td><code>openai</code></td>
+<td>OpenAI</td>
+<td><code>OPENAI_API_KEY</code></td>
+</tr>
+<tr>
+<td><code>openrouter</code></td>
+<td>most of the models below and more, through one key</td>
+<td><code>OPENROUTER_API_KEY</code></td>
+</tr>
+<tr>
+<td><code>groq</code> · <code>deepseek</code> · <code>mistral</code> · <code>grok</code> · <code>kimi</code> · <code>gemini</code></td>
+<td>Groq, DeepSeek, Mistral, xAI's Grok, Moonshot's Kimi, Google's Gemini</td>
+<td><code>GROQ_API_KEY</code> · <code>DEEPSEEK_API_KEY</code> · <code>MISTRAL_API_KEY</code> · <code>XAI_API_KEY</code> · <code>MOONSHOT_API_KEY</code> · <code>GEMINI_API_KEY</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><code>vibe key &lt;provider&gt;</code> stores a key in the keyring, or at 0600 in
+<code>~/.config/synui/ai/</code> where there is no keyring; the variable beats both for one
+run. <code>claude_code</code> runs with Claude Code's own tools switched off and without
+your Claude Code settings, hooks, plugins, MCP servers or <code>CLAUDE.md</code>, so vibe's
+tools and confirmations apply as with every other backend.</p>
+<p><strong>Spending limits.</strong> Every paid request is recorded in
+<code>~/.local/share/vibe/spend.db</code>. The limits default to <strong>$2.00 a job</strong> (one turn,
+every tool round in it) and <strong>$25.00 a day</strong>; <code>vibe spend limit job|day
+&lt;usd|off&gt;</code> changes them. A limit stops the next request once it is reached.</p>
+<p>A cost comes from the provider where it reports one (OpenRouter, Claude Code),
+from Anthropic's published prices, or from a price you set with <code>vibe spend
+price &lt;provider&gt; &lt;model&gt; &lt;in&gt; &lt;out&gt;</code> (USD per million tokens). Any other request
+is counted in tokens and shown as <strong>unpriced</strong>, and does not count toward the
+limits, until you set its price. Claude Code reports list price; on a Claude
+plan that comes out of the plan's usage rather than being billed.</p>
+<p>In the chat window, <strong>☰ ▸ Backend</strong> lists the backends, sets the model and
+shows today's spend, and the header shows today's figure beside the model on a
+paid backend. <code>/spend</code>, <code>/model</code> and <code>/models</code> do what the commands do.</p>
 <h2 id="what-it-can-touch">What it can touch</h2>
 <p>Alongside the file and shell tools it has always had:</p>
 <ul>
