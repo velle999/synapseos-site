@@ -65,6 +65,8 @@
 <li><a href="#naming-the-machine">Naming the machine</a></li>
 <li><a href="#malware-scanning">Malware scanning</a></li>
 <li><a href="#security">Security</a></li>
+<li class="sub"><a href="#kernel-enforcement">Kernel enforcement</a></li>
+<li class="sub"><a href="#apparmor">AppArmor</a></li>
 <li><a href="#where-the-settings-actually-live">Where the settings actually live</a></li>
 <li><a href="#see-also">See also</a></li>
 </ul></nav>
@@ -73,7 +75,7 @@
       <p class="eyebrow">Using it</p>
       <h1>Settings</h1>
       <p class="wiki-meta">
-        <a href="https://github.com/velle999/SYNAPSE/wiki/Settings/_edit" rel="noopener">Edit on GitHub</a> &middot; last edited <time datetime="2026-09-22">2026-09-22</time>
+        <a href="https://github.com/velle999/SYNAPSE/wiki/Settings/_edit" rel="noopener">Edit on GitHub</a> &middot; last edited <time datetime="2026-12-15">2026-12-15</time>
       </p>
 
       <div class="wiki-body">
@@ -183,7 +185,7 @@ talk to <code>localectl</code>, <code>timedatectl</code>, <code>bootctl</code>, 
 </tr>
 <tr>
 <td><strong>Security</strong></td>
-<td>The intrusion monitor, and whether the kernel refuses what its deny rules forbid. See <a href="#security">Security</a></td>
+<td>The intrusion monitor, whether the kernel refuses what its deny rules forbid, and AppArmor. See <a href="#security">Security</a></td>
 </tr>
 <tr>
 <td><strong>System</strong></td>
@@ -402,8 +404,9 @@ syn-settings<span class="w"> </span><span class="nb">set</span><span class="w"> 
 </code></pre></div>
 
 <h2 id="security">Security</h2>
-<p>The <strong>Security</strong> pane has one switch, <strong>Kernel enforcement</strong>, and the state of
-<a href="/wiki/synguard-and-synapse_kmod"><code>synguard</code></a>.</p>
+<p>The <strong>Security</strong> pane has two switches: <strong>Kernel enforcement</strong>, with the state
+of <a href="/wiki/synguard-and-synapse_kmod"><code>synguard</code></a>, and <strong>AppArmor</strong>.</p>
+<h3 id="kernel-enforcement">Kernel enforcement</h3>
 <p>With it on — the default — the kernel refuses what synguard's deny rules forbid
 before it happens: a write to <code>/etc/ld.so.preload</code> fails with <em>Operation not
 permitted</em>. With it off, the same rules still act, but only afterwards: the
@@ -421,6 +424,58 @@ to pick it up.</p>
 <div class="hl"><pre><span></span><code>syn-settings<span class="w"> </span>--rec<span class="w"> </span>security<span class="w"> </span><span class="p">|</span><span class="w"> </span>column<span class="w"> </span>-t<span class="w"> </span>-s<span class="s1">$'\t'</span>
 syn-settings<span class="w"> </span><span class="nb">set</span><span class="w"> </span>kernel-enforce<span class="w"> </span>off
 syn-settings<span class="w"> </span><span class="nb">set</span><span class="w"> </span>kernel-enforce<span class="w"> </span>on
+</code></pre></div>
+
+<h3 id="apparmor">AppArmor</h3>
+<p>AppArmor confines each program that ships a profile for it to what that profile
+allows. Snap apps use it: with AppArmor off, snapd runs them with only part of
+their confinement. It is off by default.</p>
+<p>Switching it asks for an administrator and takes effect at the next restart. On
+adds <code>apparmor</code> to <code>lsm=</code> on the kernel command line, keeping every security
+module the kernel already runs (<code>bpf</code>, which Kernel enforcement needs, included),
+and enables <code>apparmor.service</code>. Off takes <code>apparmor</code> out of <code>lsm=</code> and disables
+the unit. With snapd installed, <code>snapd.apparmor.service</code> follows the switch too.</p>
+<p>Settings edits the file each bootloader builds its entries from, then rebuilds
+them:</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Bootloader</th>
+<th>Edited</th>
+<th>Then</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>limine</td>
+<td><code>KERNEL_CMDLINE[…]</code> in <code>/etc/default/limine</code>, or <code>/etc/kernel/cmdline</code></td>
+<td><code>limine-update</code></td>
+</tr>
+<tr>
+<td>GRUB</td>
+<td><code>GRUB_CMDLINE_LINUX_DEFAULT</code> in <code>/etc/default/grub</code></td>
+<td><code>grub-mkconfig</code></td>
+</tr>
+<tr>
+<td>systemd-boot</td>
+<td>the <code>options</code> line of every entry in <code>loader/entries</code>, and <code>/etc/kernel/cmdline</code></td>
+<td>—</td>
+</tr>
+</tbody>
+</table></div>
+<p>If rebuilding the entries fails, the edited files are put back as they were.</p>
+<p>The row shows what the boot configuration says and, until the next restart, what
+the running system is still using. It needs the <code>apparmor</code> package. Settings
+does not change it when:</p>
+<ul>
+<li>more than one bootloader is configured — add <code>apparmor</code> to <code>lsm=</code> in the one
+  you use;</li>
+<li>limine reads its command line from the running system instead of a file — put
+  the command line in <code>/etc/kernel/cmdline</code> first;</li>
+<li>SELinux or Smack is running (on only).</li>
+</ul>
+<div class="hl"><pre><span></span><code>syn-settings<span class="w"> </span><span class="nb">set</span><span class="w"> </span>apparmor<span class="w"> </span>on
+syn-settings<span class="w"> </span><span class="nb">set</span><span class="w"> </span>apparmor<span class="w"> </span>off
 </code></pre></div>
 
 <h2 id="where-the-settings-actually-live">Where the settings actually live</h2>
