@@ -58,6 +58,7 @@
 <p class="wiki-toc-h">On this page</p><ul>
 <li><a href="#running-it">Running it</a></li>
 <li><a href="#backends-and-what-they-cost">Backends and what they cost</a></li>
+<li><a href="#routines">Routines</a></li>
 <li><a href="#what-it-can-touch">What it can touch</a></li>
 <li><a href="#the-confirmation-gate">The confirmation gate</a></li>
 <li><a href="#modes">Modes</a></li>
@@ -128,6 +129,18 @@ confirmations.</p>
 <tr>
 <td><code>vibe spend</code></td>
 <td>what the paid backends cost today, by provider and model — and <code>log</code>, <code>limit job|day &lt;usd|off&gt;</code>, <code>price &lt;provider&gt; &lt;model&gt; &lt;in&gt; &lt;out&gt;</code></td>
+</tr>
+<tr>
+<td><code>vibe run "&lt;task&gt;"</code></td>
+<td>one task in Agent mode, answered and printed; <code>--provider</code>, <code>--model</code>, <code>--budget &lt;usd&gt;</code>, <code>--unattended</code></td>
+</tr>
+<tr>
+<td><code>vibe routine</code></td>
+<td>tasks carried out on a schedule — <code>add NAME SCHEDULE "&lt;task&gt;"</code>, <code>show</code>, <code>run</code>, <code>on</code>, <code>off</code>, <code>rm</code>, <code>sync</code></td>
+</tr>
+<tr>
+<td><code>vibe jobs</code></td>
+<td>the last runs; <code>vibe jobs show &lt;id&gt;</code> gives one run's tools, cost and answer</td>
 </tr>
 <tr>
 <td><code>vibe host [name|local]</code></td>
@@ -216,6 +229,33 @@ plan that comes out of the plan's usage rather than being billed.</p>
 <p>In the chat window, <strong>☰ ▸ Backend</strong> lists the backends, sets the model and
 shows today's spend, and the header shows today's figure beside the model on a
 paid backend. <code>/spend</code>, <code>/model</code> and <code>/models</code> do what the commands do.</p>
+<h2 id="routines">Routines</h2>
+<div class="hl"><pre><span></span><code>vibe<span class="w"> </span>routine<span class="w"> </span>add<span class="w"> </span>morning<span class="w"> </span><span class="s2">"Mon..Fri 07:30"</span><span class="w"> </span><span class="s2">"what is on my list today, and what is overdue?"</span>
+vibe<span class="w"> </span>routine<span class="w"> </span>add<span class="w"> </span>tidy<span class="w"> </span><span class="s2">"Sun 21:00"</span><span class="w"> </span><span class="s2">"list what is in ~/Downloads, oldest first"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--provider<span class="w"> </span>openrouter<span class="w"> </span>--budget<span class="w"> </span><span class="m">0</span>.25
+vibe<span class="w"> </span>routine<span class="w">            </span><span class="c1"># each routine, its next run and its last</span>
+vibe<span class="w"> </span>routine<span class="w"> </span>run<span class="w"> </span>tidy<span class="w">   </span><span class="c1"># now</span>
+vibe<span class="w"> </span><span class="nb">jobs</span><span class="w"> </span>show<span class="w"> </span>3f2a<span class="w">     </span><span class="c1"># one run: the task, every tool, the cost, the answer</span>
+</code></pre></div>
+
+<p>A routine is a task with a schedule, and optionally its own provider, model,
+mode and budget. The schedule is a systemd calendar: <code>daily</code>, <code>hourly</code>, <code>07:30</code>,
+<code>Mon..Fri 08:00</code>, <code>*:0/30</code> (every half hour), <code>Sun 21:00</code>. Each routine is kept
+in <code>~/.config/synui/ai/routines/&lt;name&gt;.json</code> and started by a user timer,
+<code>vibe-routine-&lt;name&gt;.timer</code>; when it finishes, a notification shows the answer.
+<code>vibe run "&lt;task&gt;"</code> does the same once, now, and prints the answer.</p>
+<p><strong>A routine runs with nobody to ask.</strong> Everything the confirmation gate would
+ask about is declined and written to the run's log, and so is opening an app, a
+folder or music. The answer says what it would have done. <code>vibe run</code> at a
+terminal asks you instead, unless you give it <code>--unattended</code>.</p>
+<p>Each run is one job for the spending limits: <code>--budget</code> replaces the per-job
+limit for that routine, and the day limit applies as always. While a game is
+running, a routine on the local model is skipped, and one on a cloud backend
+runs without a notification. Routines run while you are logged in; a run missed
+while the computer was off happens once at the next login.</p>
+<p>In the chat window, <strong>☰ ▸ Routines</strong> lists the routines and their recent runs.
+<code>/routine</code> and <code>/jobs</code> do what the commands do, and <code>/routine run &lt;name&gt;</code>
+starts a routine in the background.</p>
 <h2 id="what-it-can-touch">What it can touch</h2>
 <p>Alongside the file and shell tools it has always had:</p>
 <ul>
