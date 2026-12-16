@@ -247,6 +247,9 @@ Two consequences worth knowing:</p>
 </ul>
 <p>It also honours <strong>DECTCEM</strong>: a program that hid the cursor gets a window with no
 cursor drawn in it.</p>
+<p><strong>Underlines take their own colour</strong> (<code>SGR 58</code>), which editors use to mark
+spelling and diagnostics. Curly, dotted, dashed and double underlines
+(<code>SGR 4:2</code> to <code>4:5</code>) are drawn as a single straight line.</p>
 <p>It answers <strong>cursor position requests</strong> (<code>ESC [ 6 n</code>), which IPython, ptpython,
 pgcli and other prompt_toolkit programs use to place their prompt and completion
 menu, <strong>device attribute requests</strong> (<code>ESC [ c</code>, <code>ESC [ &gt; c</code>) as a VT220 with
