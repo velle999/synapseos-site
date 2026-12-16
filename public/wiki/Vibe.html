@@ -60,6 +60,8 @@
 <li><a href="#backends-and-what-they-cost">Backends and what they cost</a></li>
 <li><a href="#routines">Routines</a></li>
 <li><a href="#crew">Crew</a></li>
+<li><a href="#mcp-servers">MCP servers</a></li>
+<li><a href="#skills">Skills</a></li>
 <li><a href="#chat-app">Chat app</a></li>
 <li><a href="#what-it-can-touch">What it can touch</a></li>
 <li><a href="#the-confirmation-gate">The confirmation gate</a></li>
@@ -147,6 +149,14 @@ confirmations.</p>
 <tr>
 <td><code>vibe crew</code></td>
 <td>the members the assistant can hand work to — <code>add NAME --preset P</code> or <code>--role "…"</code>, <code>set</code>, <code>show</code>, <code>rm</code>, <code>presets</code>, <code>tools</code></td>
+</tr>
+<tr>
+<td><code>vibe mcp</code></td>
+<td>MCP servers whose tools it may use — <code>add NAME -- COMMAND…</code> or <code>--url URL</code>, <code>import FILE</code>, <code>tools</code>, <code>allow</code>, <code>ask</code>, <code>on</code>, <code>off</code>, <code>timeout</code>, <code>log</code>, <code>rm</code></td>
+</tr>
+<tr>
+<td><code>vibe skill</code></td>
+<td>skills it loads for a kind of task — <code>new NAME "&lt;description&gt;"</code>, <code>add PATH</code>, <code>show</code>, <code>on</code>, <code>off</code>, <code>rm</code></td>
 </tr>
 <tr>
 <td><code>vibe channel</code></td>
@@ -296,6 +306,55 @@ each task. <code>vibe jobs</code> lists each dispatch as its own job (<code>3f2a
 a game is running, a member on the local model is not started.</p>
 <p>In the chat window, <strong>☰ ▸ Crew</strong> lists the crew and the presets, and <code>/crew</code>
 does what the command does.</p>
+<h2 id="mcp-servers">MCP servers</h2>
+<div class="hl"><pre><span></span><code>vibe<span class="w"> </span>mcp<span class="w"> </span>add<span class="w"> </span>files<span class="w"> </span>--<span class="w"> </span>npx<span class="w"> </span>-y<span class="w"> </span>@modelcontextprotocol/server-filesystem<span class="w"> </span>~/Documents
+vibe<span class="w"> </span>mcp<span class="w"> </span>add<span class="w"> </span>search<span class="w"> </span>--env<span class="w"> </span><span class="nv">API_KEY</span><span class="o">=</span>…<span class="w"> </span>--<span class="w"> </span>uvx<span class="w"> </span>some-mcp-server
+vibe<span class="w"> </span>mcp<span class="w"> </span>add<span class="w"> </span>remote<span class="w"> </span>--url<span class="w"> </span>https://example.com/mcp<span class="w"> </span>--header<span class="w"> </span><span class="s2">"Authorization: Bearer …"</span>
+vibe<span class="w"> </span>mcp<span class="w"> </span>import<span class="w"> </span>~/.config/Claude/claude_desktop_config.json
+vibe<span class="w"> </span>mcp<span class="w"> </span>tools<span class="w"> </span>files<span class="w">                 </span><span class="c1"># connect, and list its tools</span>
+vibe<span class="w"> </span>mcp<span class="w"> </span>allow<span class="w"> </span>files<span class="w"> </span>read_file<span class="w"> </span>list_directory<span class="w">   </span><span class="c1"># these run without asking</span>
+vibe<span class="w"> </span>mcp<span class="w"> </span>ask<span class="w"> </span>files<span class="w"> </span>--all<span class="w">             </span><span class="c1"># every tool asks again</span>
+vibe<span class="w"> </span>mcp<span class="w"> </span>off<span class="w"> </span>search<span class="w">                  </span><span class="c1"># keep it, offer none of its tools</span>
+vibe<span class="w"> </span>mcp<span class="w"> </span>log<span class="w"> </span>files<span class="w">                   </span><span class="c1"># what the server printed</span>
+</code></pre></div>
+
+<p>An MCP server either runs on this computer (a command) or at a URL
+(Streamable HTTP). The servers are kept in <code>~/.config/synui/ai/mcp.json</code>, in
+the same <code>mcpServers</code> format Claude Desktop and Claude Code use, so
+<code>vibe mcp import</code> takes their config files. MCP needs <code>python-mcp</code>
+(<code>sudo pacman -S python-mcp</code>).</p>
+<p>In Agent mode the assistant is offered every tool of every server that is on;
+in Plan mode, only the tools the server marks read-only. Every MCP tool asks
+you first, in the window or over the chat app, until you allow it with
+<code>vibe mcp allow</code>. A server started here gets <code>HOME</code>, <code>PATH</code> and the <code>--env</code>
+values you give it, and none of vibe's API keys. Put a server's key in
+<code>--env</code> or <code>--header</code>; <code>vibe mcp</code> lists their names, never their values.</p>
+<p>On the local model, the tools of your servers share its context with the
+conversation: they may take a quarter of it, and the answer says when some
+were left out. Switch off the servers a task does not need, or use a cloud
+backend.</p>
+<p>In the chat window, <strong>☰ ▸ MCP servers</strong> lists them and <code>/mcp</code> does what the
+command does. A crew member's <code>--tools</code> takes <code>mcp</code> (every server's tools) or
+<code>mcp:&lt;server&gt;</code>; a member with no <code>--tools</code> gets them all.</p>
+<h2 id="skills">Skills</h2>
+<div class="hl"><pre><span></span><code>vibe<span class="w"> </span>skill<span class="w"> </span>new<span class="w"> </span>release-notes<span class="w"> </span><span class="s2">"Write release notes from git log. Use when asked for a changelog."</span>
+vibe<span class="w"> </span>skill<span class="w"> </span>add<span class="w"> </span>~/Downloads/pdf-skill<span class="w">   </span><span class="c1"># copy in a skill folder</span>
+vibe<span class="w"> </span>skill<span class="w">                             </span><span class="c1"># the skills, on or off</span>
+vibe<span class="w"> </span>skill<span class="w"> </span>show<span class="w"> </span>release-notes
+vibe<span class="w"> </span>skill<span class="w"> </span>off<span class="w"> </span>release-notes
+</code></pre></div>
+
+<p>A skill is a folder with a <code>SKILL.md</code>: a <code>name</code> and a <code>description</code> in its
+front matter, then instructions, and any scripts or reference files beside it.
+It is the Agent Skills format, so a skill written for Claude Code or another
+agent works here unchanged. Skills are read from <code>~/.config/synui/ai/skills/</code>
+and <code>~/.agents/skills/</code>; <code>vibe skill new</code> and <code>add</code> write to the first.</p>
+<p>In Agent and Plan mode the assistant sees each skill's description, and when a
+task matches one it loads that skill's instructions with its <code>use_skill</code> tool
+and follows them. A skill's scripts run through the <code>bash</code> tool, which asks
+first; its sandbox can read and run the skill folders.</p>
+<p>In the chat window, <strong>☰ ▸ Skills</strong> lists them and <code>/skill</code> does what the
+command does. A crew member's <code>--tools</code> takes <code>use_skill</code>.</p>
 <h2 id="chat-app">Chat app</h2>
 <p>Telegram, Discord or Slack, one of them at a time.</p>
 <div class="hl"><pre><span></span><code>vibe<span class="w"> </span>channel<span class="w"> </span>add<span class="w"> </span>telegram<span class="w">     </span><span class="c1"># a Telegram bot's token; prints a pairing code</span>
@@ -407,12 +466,15 @@ pairing code; <code>/channel</code> does what the command does.</p>
   than filled in.</li>
 <li><strong><code>dispatch</code></strong> — a task for a member of the <a href="#crew">crew</a>, offered once there
   is one.</li>
+<li><strong><code>use_skill</code></strong> — a <a href="#skills">skill</a>'s instructions, offered once there is one.</li>
+<li><strong><code>mcp__&lt;server&gt;__&lt;tool&gt;</code></strong> — the tools of your <a href="#mcp-servers">MCP servers</a>.</li>
 </ul>
 <h2 id="the-confirmation-gate">The confirmation gate</h2>
 <p>The line is <strong>does it write</strong>, not <em>is it dangerous</em>. <code>bash</code>, <code>write_file</code>,
 <code>edit_file</code>, <code>desktop_action</code>, <code>desktop_setting</code> and <code>move_file</code> pause for a
 <strong>y / n / always</strong> prompt; <code>read_file</code>, <code>glob</code>, <code>grep</code>, <code>list_dir</code>,
-<code>desktop_open</code> and <code>system_info</code> never do. <code>dispatch</code> does not ask either: each
+<code>desktop_open</code> and <code>system_info</code> never do. Every MCP tool asks until you
+<code>vibe mcp allow</code> it; <code>use_skill</code> never does. <code>dispatch</code> does not ask either: each
 tool the member reaches for passes the same gate, and the prompt names the member.
 With nobody at the desk the gate asks over the <a href="#chat-app">chat app</a> instead,
 and opening an app, a folder or music asks too.</p>
