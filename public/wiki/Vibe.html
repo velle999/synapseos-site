@@ -61,6 +61,7 @@
 <li><a href="#routines">Routines</a></li>
 <li><a href="#crew">Crew</a></li>
 <li><a href="#workflows">Workflows</a></li>
+<li><a href="#xp-and-levels">XP and levels</a></li>
 <li><a href="#mcp-servers">MCP servers</a></li>
 <li><a href="#skills">Skills</a></li>
 <li><a href="#chat-app">Chat app</a></li>
@@ -79,7 +80,7 @@
       <p class="eyebrow">Apps</p>
       <h1>Vibe</h1>
       <p class="wiki-meta">
-        <a href="https://github.com/velle999/SYNAPSE/wiki/Vibe/_edit" rel="noopener">Edit on GitHub</a> &middot; last edited <time datetime="2026-12-15">2026-12-15</time>
+        <a href="https://github.com/velle999/SYNAPSE/wiki/Vibe/_edit" rel="noopener">Edit on GitHub</a> &middot; last edited <time datetime="2026-12-16">2026-12-16</time>
       </p>
 
       <div class="wiki-body">
@@ -378,6 +379,53 @@ tool. In the <a href="#chat-app">chat app</a>, <code>@name task</code> runs a wo
 member has that name. In the chat window, <strong>☰ ▸ Workflows</strong> lists them, and
 <code>/flow run &lt;name&gt; &lt;task&gt;</code> runs one in the conversation, its steps showing as
 they happen.</p>
+<h2 id="xp-and-levels">XP and levels</h2>
+<div class="hl"><pre><span></span><code>vibe<span class="w"> </span>rate<span class="w">                            </span><span class="c1"># the last job to rate, and who worked on it</span>
+vibe<span class="w"> </span>rate<span class="w"> </span>up<span class="w">                         </span><span class="c1"># nailed it</span>
+vibe<span class="w"> </span>rate<span class="w"> </span>down<span class="w"> </span>3f2a91c0<span class="w">              </span><span class="c1"># missed</span>
+vibe<span class="w"> </span>xp<span class="w">                              </span><span class="c1"># every agent's level, and yours</span>
+vibe<span class="w"> </span>xp<span class="w"> </span>show<span class="w"> </span>researcher<span class="w">              </span><span class="c1"># its rated jobs</span>
+vibe<span class="w"> </span>station<span class="w">                         </span><span class="c1"># who is working now, and on what</span>
+</code></pre></div>
+
+<p>After a job that ran a tool or handed work to the <a href="#crew">crew</a>, you can rate
+it: <strong>▲ Nailed it</strong> or <strong>▼ Missed</strong>. The buttons are under the answer in the
+chat window and under the reply in the <a href="#chat-app">chat app</a>, and <code>vibe rate</code>
+and <code>/rate</code> do the same. A job that only talked is not rated.</p>
+<p><strong>Nailed it gives 25 XP to every agent that worked on the job</strong>: the assistant
+or member that ran it, and each crew member or <a href="#workflows">workflow</a> step that
+finished its part. Each nailed-it in a row adds 5 more, up to 50 more. Missed
+gives no XP and takes none away. Rating a job again changes the verdict. XP
+comes only from ratings: what a job cost or how many tools it ran does not
+count.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Level</th>
+<th>2</th>
+<th>3</th>
+<th>4</th>
+<th>5</th>
+<th>10</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>XP</td>
+<td>50</td>
+<td>150</td>
+<td>300</td>
+<td>500</td>
+<td>2,250</td>
+</tr>
+</tbody>
+</table></div>
+<p>A level unlocks nothing. Your own level is every agent's XP added up. <code>vibe
+crew</code> shows each member's level. The ratings are kept in <code>jobs.db</code>.</p>
+<p><code>vibe station</code> lists who on the crew is working right now, on which tool, and
+who is waiting for your answer; <a href="/wiki/Chibi">Chibi</a> draws the same around her.
+<code>vibe station --json</code> prints it as JSON. In the chat window, <strong>☰ ▸ Crew</strong> has
+<strong>Levels and XP</strong> and <strong>Working now</strong>.</p>
 <h2 id="mcp-servers">MCP servers</h2>
 <div class="hl"><pre><span></span><code>vibe<span class="w"> </span>mcp<span class="w"> </span>add<span class="w"> </span>files<span class="w"> </span>--<span class="w"> </span>npx<span class="w"> </span>-y<span class="w"> </span>@modelcontextprotocol/server-filesystem<span class="w"> </span>~/Documents
 vibe<span class="w"> </span>mcp<span class="w"> </span>add<span class="w"> </span>search<span class="w"> </span>--env<span class="w"> </span><span class="nv">API_KEY</span><span class="o">=</span>…<span class="w"> </span>--<span class="w"> </span>uvx<span class="w"> </span>some-mcp-server
@@ -517,6 +565,14 @@ default), only the ones that did not finish (<code>--reports failures</code>), o
 <tr>
 <td><code>/flows</code></td>
 <td>the workflows</td>
+</tr>
+<tr>
+<td><code>/rate up</code>, <code>/rate down</code></td>
+<td>nailed it or missed, for the last job that did work</td>
+</tr>
+<tr>
+<td><code>/xp</code></td>
+<td>every agent's level</td>
 </tr>
 </tbody>
 </table></div>
