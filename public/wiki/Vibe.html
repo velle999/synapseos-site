@@ -59,6 +59,7 @@
 <li><a href="#running-it">Running it</a></li>
 <li><a href="#backends-and-what-they-cost">Backends and what they cost</a></li>
 <li><a href="#routines">Routines</a></li>
+<li><a href="#webhooks">Webhooks</a></li>
 <li><a href="#crew">Crew</a></li>
 <li><a href="#workflows">Workflows</a></li>
 <li><a href="#xp-and-levels">XP and levels</a></li>
@@ -143,6 +144,10 @@ confirmations.</p>
 <tr>
 <td><code>vibe routine</code></td>
 <td>tasks carried out on a schedule — <code>add NAME SCHEDULE "&lt;task&gt;"</code>, <code>show</code>, <code>run</code>, <code>on</code>, <code>off</code>, <code>allow NAME RULE…</code>, <code>disallow</code>, <code>linger on|off</code>, <code>rm</code>, <code>sync</code></td>
+</tr>
+<tr>
+<td><code>vibe hook</code></td>
+<td>tasks started by a web request — <code>add NAME [--task "…"]</code>, <code>show</code>, <code>token</code>, <code>test</code>, <code>on</code>, <code>off</code>, <code>allow</code>, <code>listen IP:PORT</code>, <code>rm</code></td>
 </tr>
 <tr>
 <td><code>vibe jobs</code></td>
@@ -338,6 +343,70 @@ anyone logs in; <code>vibe routine linger off</code> turns that off again.</p>
 starts an allow rule (<strong>Allow a routine…</strong>), and turns <strong>Run while logged out</strong>
 on and off. <code>/routine</code> and <code>/jobs</code> do what the commands do, and <code>/routine run
 &lt;name&gt;</code> starts a routine in the background.</p>
+<h2 id="webhooks">Webhooks</h2>
+<div class="hl"><pre><span></span><code>vibe<span class="w"> </span>hook<span class="w"> </span>add<span class="w"> </span>issues<span class="w"> </span>--task<span class="w"> </span><span class="s2">"Summarise this GitHub event in two lines: {body}"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--provider<span class="w"> </span>openrouter<span class="w"> </span>--budget<span class="w"> </span><span class="m">0</span>.10
+vibe<span class="w"> </span>hook<span class="w">                     </span><span class="c1"># the webhooks, where they listen, their last call</span>
+vibe<span class="w"> </span>hook<span class="w"> </span>show<span class="w"> </span>issues<span class="w">         </span><span class="c1"># its address, a curl line, its last calls</span>
+vibe<span class="w"> </span>hook<span class="w"> </span><span class="nb">test</span><span class="w"> </span>issues<span class="w">         </span><span class="c1"># call it, as a sender would</span>
+</code></pre></div>
+
+<p>A webhook starts a task when something sends it a web request: a script,
+another machine, a form, or a GitHub or GitLab webhook. Each has a name, a
+token, and what to do with what arrives: a task for the assistant, <code>--agent</code> for
+a member of the <a href="#crew">crew</a>, or <code>--flow</code> for a <a href="#workflows">workflow</a>, with
+<code>--provider</code>, <code>--model</code>, <code>--mode</code>, <code>--budget</code> and an <a href="#routines">allow list</a> of
+its own, as a routine has. <code>vibe hook add</code> prints the token once; <code>vibe hook
+token NAME</code> shows it again, and <code>--new</code> replaces it.</p>
+<p>A call is a POST to <code>http://127.0.0.1:8737/hook/NAME</code> with up to 64 KB of
+anything in the body, and the token in one of these:</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>sender</th>
+<th>where the token goes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>most</td>
+<td><code>Authorization: Bearer TOKEN</code>, or <code>X-Vibe-Token: TOKEN</code></td>
+</tr>
+<tr>
+<td>GitHub, Gitea, Forgejo</td>
+<td>the webhook's secret — vibe checks the signature it sends</td>
+</tr>
+<tr>
+<td>GitLab</td>
+<td>the webhook's secret token (<code>X-Gitlab-Token</code>)</td>
+</tr>
+<tr>
+<td>one that can only set a URL</td>
+<td><code>?token=TOKEN</code></td>
+</tr>
+</tbody>
+</table></div>
+<div class="hl"><pre><span></span><code>curl<span class="w"> </span>-H<span class="w"> </span><span class="s2">"Authorization: Bearer </span><span class="k">$(</span>vibe<span class="w"> </span>hook<span class="w"> </span>token<span class="w"> </span>issues<span class="k">)</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--data-binary<span class="w"> </span>@event.json<span class="w"> </span>http://127.0.0.1:8737/hook/issues
+</code></pre></div>
+
+<p>The answer is <code>202</code> and the job's id. The result goes where a routine's does —
+<code>vibe jobs</code>, a notification, and the <a href="#chat-app">chat app</a> — and never back to
+the caller. What arrives is given to the model inside a fence, as data from
+outside the machine; <code>{body}</code> in <code>--task</code> places it, and <code>{event}</code> is the
+sender's event name (<code>X-GitHub-Event</code>). Everything the confirmation gate covers
+is asked over the chat app or declined, as for a routine, unless the hook's
+allow list names it (<code>vibe hook allow NAME RULE</code>).</p>
+<p>A hook takes at most 12 calls an hour (<code>--per-hour N</code>, up to 120), and three
+webhook jobs run at once; past either, the caller gets <code>429</code> or <code>503</code> with
+<code>Retry-After</code>. A wrong token is <code>401</code>, a hook turned off (<code>vibe hook off NAME</code>)
+<code>403</code>. The listener is <code>vibe-hooks.socket</code>, on the loopback only: <code>vibe hook
+add</code> turns it on and removing the last hook turns it off, and it runs only
+while it is being called. <code>vibe hook listen IP:PORT</code> moves it, for example to
+a LAN address so another machine can call it; anything that can reach that
+address can then try a token. <code>vibe hook listen default</code> puts it back.</p>
+<p>In the chat window, <strong>☰ ▸ Webhooks</strong> lists them and starts a new one;
+<code>/hook</code> does what the command does.</p>
 <h2 id="crew">Crew</h2>
 <div class="hl"><pre><span></span><code>vibe<span class="w"> </span>crew<span class="w"> </span>presets<span class="w">                    </span><span class="c1"># researcher, coder, reviewer, writer</span>
 vibe<span class="w"> </span>crew<span class="w"> </span>add<span class="w"> </span>researcher<span class="w"> </span>--preset<span class="w"> </span>researcher<span class="w"> </span>--provider<span class="w"> </span>openrouter
