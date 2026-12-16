@@ -60,6 +60,7 @@
 <li><a href="#backends-and-what-they-cost">Backends and what they cost</a></li>
 <li><a href="#routines">Routines</a></li>
 <li><a href="#crew">Crew</a></li>
+<li><a href="#workflows">Workflows</a></li>
 <li><a href="#mcp-servers">MCP servers</a></li>
 <li><a href="#skills">Skills</a></li>
 <li><a href="#chat-app">Chat app</a></li>
@@ -306,6 +307,77 @@ each task. <code>vibe jobs</code> lists each dispatch as its own job (<code>3f2a
 a game is running, a member on the local model is not started.</p>
 <p>In the chat window, <strong>☰ ▸ Crew</strong> lists the crew and the presets, and <code>/crew</code>
 does what the command does.</p>
+<h2 id="workflows">Workflows</h2>
+<div class="hl"><pre><span></span><code>vibe<span class="w"> </span>flow<span class="w"> </span>presets<span class="w">                    </span><span class="c1"># five ready-made workflows</span>
+vibe<span class="w"> </span>flow<span class="w"> </span>add<span class="w"> </span>review<span class="w"> </span>--preset<span class="w"> </span>draft-and-review
+vibe<span class="w"> </span>flow<span class="w"> </span>add<span class="w"> </span>sorter<span class="w"> </span><span class="s2">"route(code: coder, research: researcher, else: writer)"</span>
+vibe<span class="w"> </span>flow<span class="w"> </span>add<span class="w"> </span>digest<span class="w"> </span><span class="s2">"researcher &gt; writer &gt; @publish"</span><span class="w"> </span>--budget<span class="w"> </span><span class="m">1</span>.50
+vibe<span class="w"> </span>flow<span class="w"> </span>show<span class="w"> </span>review<span class="w">                </span><span class="c1"># its steps, drawn, and its last runs</span>
+vibe<span class="w"> </span>flow<span class="w"> </span>preview<span class="w"> </span>sorter<span class="w"> </span><span class="s2">"fix the bug in my script"</span><span class="w">   </span><span class="c1"># the route; runs nothing</span>
+vibe<span class="w"> </span>flow<span class="w"> </span>run<span class="w"> </span>review<span class="w"> </span><span class="s2">"a note to the landlord about the boiler"</span>
+vibe<span class="w"> </span>routine<span class="w"> </span>add<span class="w"> </span>weekly<span class="w"> </span><span class="s2">"Sun 20:00"</span><span class="w"> </span><span class="s2">"what changed in ~/projects?"</span><span class="w"> </span>--flow<span class="w"> </span>digest
+</code></pre></div>
+
+<p>A workflow is a line of steps, each one a member of the <a href="#crew">crew</a> or
+<code>assistant</code>. Each step gets the task and the answer of the step before it; the
+last step's answer is the result. A workflow is kept in
+<code>~/.config/synui/ai/flows/&lt;name&gt;.json</code>.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Steps</th>
+<th>What happens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>researcher &gt; writer</code></td>
+<td>the researcher's answer goes to the writer</td>
+</tr>
+<tr>
+<td><code>route(code: coder, research: researcher, else: writer)</code></td>
+<td>one lane, by the words in the work: <code>code</code>, <code>research</code>, or your own words — <code>"invoice, receipt": ledger</code>. <code>else</code> takes the rest</td>
+</tr>
+<tr>
+<td><code>each(researcher | reviewer)</code></td>
+<td>both work on the same thing at once; their answers go on together, each under its name</td>
+</tr>
+<tr>
+<td><code>parts(coder | coder)</code></td>
+<td>the work is split into numbered parts, a part to each. A numbered list from the step before is used as the parts; otherwise a planner writes them</td>
+</tr>
+<tr>
+<td><code>turns(alice | bob)</code></td>
+<td>each run goes to the next one in turn</td>
+</tr>
+<tr>
+<td><code>loop(writer &gt; reviewer, 3)</code></td>
+<td>draft and review, up to 3 passes (at most 5); it ends early when the reviewer answers <code>APPROVED</code> on a line of its own. <code>loop(writer, 2)</code> has the writer redo its own draft</td>
+</tr>
+<tr>
+<td><code>writer &gt; @publish</code></td>
+<td>the result starts the <code>publish</code> workflow, as a run of its own</td>
+</tr>
+</tbody>
+</table></div>
+<p>Steps nest: <code>each(researcher &gt; writer | reviewer) &gt; writer</code>. A workflow has at
+most 20 steps, and a chain of hand-offs at most 4 workflows. A hand-off happens
+only when the run finished.</p>
+<p><strong>Each step works the way a crew member does</strong> when the assistant hands it
+work: in its own mode or the run's, whichever does less, with anything that
+asks first asking you and naming the member. Branches of <code>each</code> and <code>parts</code> run
+at the same time when every member in them works on a cloud backend, and one at
+a time otherwise. A branch that has not finished in 10 minutes (<code>--wait 1-120</code>)
+is left out, and the result is marked partial.</p>
+<p>A run is a job, and each step a job under it (<code>3f2a91c0.1</code>); <code>vibe jobs show</code>
+on the run lists its steps. <code>--budget</code> is the limit for the whole run, every
+step included; without one, the per-job limit applies. It is checked before
+each step, and a run that reaches it stops and gives back what had finished.</p>
+<p>In Agent and Plan mode the assistant can run a workflow with its <code>run_flow</code>
+tool. In the <a href="#chat-app">chat app</a>, <code>@name task</code> runs a workflow when no crew
+member has that name. In the chat window, <strong>☰ ▸ Workflows</strong> lists them, and
+<code>/flow run &lt;name&gt; &lt;task&gt;</code> runs one in the conversation, its steps showing as
+they happen.</p>
 <h2 id="mcp-servers">MCP servers</h2>
 <div class="hl"><pre><span></span><code>vibe<span class="w"> </span>mcp<span class="w"> </span>add<span class="w"> </span>files<span class="w"> </span>--<span class="w"> </span>npx<span class="w"> </span>-y<span class="w"> </span>@modelcontextprotocol/server-filesystem<span class="w"> </span>~/Documents
 vibe<span class="w"> </span>mcp<span class="w"> </span>add<span class="w"> </span>search<span class="w"> </span>--env<span class="w"> </span><span class="nv">API_KEY</span><span class="o">=</span>…<span class="w"> </span>--<span class="w"> </span>uvx<span class="w"> </span>some-mcp-server
@@ -399,8 +471,8 @@ Give each computer a bot of its own.</p>
 task is a job of its own (<code>vibe jobs</code> lists it as <code>chat</code>), in Agent mode, under
 the same spending limits. A task carries on from the last six in the chat;
 <code>/new</code> starts afresh, and so do six hours without a message. <code>@researcher
-&lt;task&gt;</code> gives a task to a member of the <a href="#crew">crew</a>. At most three tasks run
-at once. A message that reaches the computer more than 10 minutes after it was
+&lt;task&gt;</code> gives a task to a member of the <a href="#crew">crew</a>, or runs a
+<a href="#workflows">workflow</a> of that name. At most three tasks run at once. A message that reaches the computer more than 10 minutes after it was
 sent is not run, and the bot says so.</p>
 <p><strong>When nobody is at the desk, the gate asks in the chat</strong>: for a task from the
 phone, a routine, and <code>vibe run --unattended</code>. The question names the tool and
@@ -442,6 +514,10 @@ default), only the ones that did not finish (<code>--reports failures</code>), o
 <td><code>/crew</code></td>
 <td>the crew</td>
 </tr>
+<tr>
+<td><code>/flows</code></td>
+<td>the workflows</td>
+</tr>
 </tbody>
 </table></div>
 <p>In Slack these are <code>/vibe status</code>, <code>/vibe jobs</code> and so on.</p>
@@ -466,6 +542,8 @@ pairing code; <code>/channel</code> does what the command does.</p>
   than filled in.</li>
 <li><strong><code>dispatch</code></strong> — a task for a member of the <a href="#crew">crew</a>, offered once there
   is one.</li>
+<li><strong><code>run_flow</code></strong> — a task carried through one of your <a href="#workflows">workflows</a>,
+  offered once there is one.</li>
 <li><strong><code>use_skill</code></strong> — a <a href="#skills">skill</a>'s instructions, offered once there is one.</li>
 <li><strong><code>mcp__&lt;server&gt;__&lt;tool&gt;</code></strong> — the tools of your <a href="#mcp-servers">MCP servers</a>.</li>
 </ul>
@@ -474,8 +552,9 @@ pairing code; <code>/channel</code> does what the command does.</p>
 <code>edit_file</code>, <code>desktop_action</code>, <code>desktop_setting</code> and <code>move_file</code> pause for a
 <strong>y / n / always</strong> prompt; <code>read_file</code>, <code>glob</code>, <code>grep</code>, <code>list_dir</code>,
 <code>desktop_open</code> and <code>system_info</code> never do. Every MCP tool asks until you
-<code>vibe mcp allow</code> it; <code>use_skill</code> never does. <code>dispatch</code> does not ask either: each
-tool the member reaches for passes the same gate, and the prompt names the member.
+<code>vibe mcp allow</code> it; <code>use_skill</code> never does. <code>dispatch</code> and <code>run_flow</code> do not
+ask either: each tool a member reaches for passes the same gate, and the prompt
+names the member.
 With nobody at the desk the gate asks over the <a href="#chat-app">chat app</a> instead,
 and opening an app, a folder or music asks too.</p>
 <p>Opening a folder is not a decision worth interrupting for, and a confirmation on
