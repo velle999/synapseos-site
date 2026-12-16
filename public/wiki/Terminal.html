@@ -249,7 +249,9 @@ Two consequences worth knowing:</p>
 cursor drawn in it.</p>
 <p>It answers <strong>cursor position requests</strong> (<code>ESC [ 6 n</code>), which IPython, ptpython,
 pgcli and other prompt_toolkit programs use to place their prompt and completion
-menu, and <strong>device attribute requests</strong> (<code>ESC [ c</code>) as a VT220 with colour.</p>
+menu, <strong>device attribute requests</strong> (<code>ESC [ c</code>, <code>ESC [ &gt; c</code>) as a VT220 with
+colour, and <strong>XTVERSION</strong> (<code>ESC [ &gt; q</code>) with its name and version, which is how
+tmux shows it as the client's terminal type.</p>
 <hr />
 <h2 id="prompt-marks-osc-133">Prompt marks (OSC 133)</h2>
 <p><code>syntty</code> and <code>synsh</code> ship both halves of <strong>OSC 133</strong>, the de-facto
