@@ -62,6 +62,8 @@
 <li><a href="#webhooks">Webhooks</a></li>
 <li><a href="#crew">Crew</a></li>
 <li><a href="#workflows">Workflows</a></li>
+<li class="sub"><a href="#watching-a-run">Watching a run</a></li>
+<li class="sub"><a href="#drawing-one">Drawing one</a></li>
 <li><a href="#xp-and-levels">XP and levels</a></li>
 <li><a href="#mcp-servers">MCP servers</a></li>
 <li class="sub"><a href="#servers-you-sign-in-to">Servers you sign in to</a></li>
@@ -505,8 +507,53 @@ each step, and a run that reaches it stops and gives back what had finished.</p>
 <p>In Agent and Plan mode the assistant can run a workflow with its <code>run_flow</code>
 tool. In the <a href="#chat-app">chat app</a>, <code>@name task</code> runs a workflow when no crew
 member has that name. In the chat window, <strong>☰ ▸ Workflows</strong> lists them, and
-<code>/flow run &lt;name&gt; &lt;task&gt;</code> runs one in the conversation, its steps showing as
-they happen.</p>
+<code>/flow run &lt;name&gt; &lt;task&gt;</code> runs one in the conversation.</p>
+<h3 id="watching-a-run">Watching a run</h3>
+<p>In the chat window, a workflow run shows as a diagram of its steps. The step
+that is working glows, with the work moving along the arrow into it. A
+finished step is ticked, and a failed one is marked in red. A route shows the
+lane it took, with the others dimmed. A loop shows which pass it is on, and the
+pass it was approved on. Branches that run at once work side by side. A
+hand-off starts a new diagram for the next workflow.</p>
+<h3 id="drawing-one">Drawing one</h3>
+<p><strong>☰ ▸ Workflows ▸ Edit workflows…</strong> opens the editor. Open a workflow, or start
+a new one blank or from a preset. Click a step or a box to choose it, then use
+the buttons under the diagram:</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Chosen</th>
+<th>What you can do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>a step</td>
+<td>change who does it, add a step after or before it, move it left or right, put it in a box, remove it</td>
+</tr>
+<tr>
+<td>a box</td>
+<td>move it left or right, put it in another box, add a branch or a lane, change a loop's passes, take its steps out of the box, remove it</td>
+</tr>
+<tr>
+<td>a route's lane</td>
+<td>change its words</td>
+</tr>
+<tr>
+<td>nothing</td>
+<td>add a step at the end, or hand the answer on to another workflow</td>
+</tr>
+</tbody>
+</table></div>
+<p>The boxes are <strong>copy to each</strong>, <strong>split the job</strong>, <strong>take turns</strong>, <strong>sort by
+its words</strong> and <strong>draft and review</strong>: <code>each</code>, <code>parts</code>, <code>turns</code>, <code>route</code> and
+<code>loop</code>. The line under the diagram is the same line <code>vibe flow add</code> takes; edit
+it and press Enter to redraw. A change that <code>vibe flow</code> would refuse is refused
+here, with the same reason. <strong>Save</strong> keeps the workflow, with its description,
+budget and wait; <strong>Run…</strong> puts <code>/flow run &lt;name&gt;</code> in the input, ready for a
+task. Each step shows the member's role and level, and a name nobody on the
+crew has is marked in red. On a small window the description and budget are
+hidden to leave room for the diagram; <strong>Full size</strong> brings them back.</p>
 <h2 id="xp-and-levels">XP and levels</h2>
 <div class="hl"><pre><span></span><code>vibe<span class="w"> </span>rate<span class="w">                            </span><span class="c1"># the last job to rate, and who worked on it</span>
 vibe<span class="w"> </span>rate<span class="w"> </span>up<span class="w">                         </span><span class="c1"># nailed it</span>
