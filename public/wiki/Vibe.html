@@ -138,11 +138,11 @@ confirmations.</p>
 </tr>
 <tr>
 <td><code>vibe run "&lt;task&gt;"</code></td>
-<td>one task in Agent mode, answered and printed; <code>--agent &lt;member&gt;</code>, <code>--provider</code>, <code>--model</code>, <code>--budget &lt;usd&gt;</code>, <code>--unattended</code></td>
+<td>one task in Agent mode, answered and printed; <code>--agent &lt;member&gt;</code>, <code>--provider</code>, <code>--model</code>, <code>--budget &lt;usd&gt;</code>, <code>--allow &lt;rule&gt;</code>, <code>--unattended</code></td>
 </tr>
 <tr>
 <td><code>vibe routine</code></td>
-<td>tasks carried out on a schedule — <code>add NAME SCHEDULE "&lt;task&gt;"</code>, <code>show</code>, <code>run</code>, <code>on</code>, <code>off</code>, <code>rm</code>, <code>sync</code></td>
+<td>tasks carried out on a schedule — <code>add NAME SCHEDULE "&lt;task&gt;"</code>, <code>show</code>, <code>run</code>, <code>on</code>, <code>off</code>, <code>allow NAME RULE…</code>, <code>disallow</code>, <code>linger on|off</code>, <code>rm</code>, <code>sync</code></td>
 </tr>
 <tr>
 <td><code>vibe jobs</code></td>
@@ -246,8 +246,10 @@ every tool round in it) and <strong>$25.00 a day</strong>; <code>vibe spend limi
 from Anthropic's published prices, or from a price you set with <code>vibe spend
 price &lt;provider&gt; &lt;model&gt; &lt;in&gt; &lt;out&gt;</code> (USD per million tokens). Any other request
 is counted in tokens and shown as <strong>unpriced</strong>, and does not count toward the
-limits, until you set its price. Claude Code reports list price; on a Claude
-plan that comes out of the plan's usage rather than being billed.</p>
+limits, until you set its price. On a Claude plan, <code>claude_code</code> uses the
+plan's allowance and is not billed; the spending limits still count it at the
+list price Claude Code reports. <code>vibe provider</code> and <code>vibe spend limit</code> say so
+beside it.</p>
 <p>In the chat window, <strong>☰ ▸ Backend</strong> lists the backends, sets the model and
 shows today's spend, and the header shows today's figure beside the model on a
 paid backend. <code>/spend</code>, <code>/model</code> and <code>/models</code> do what the commands do.</p>
@@ -272,14 +274,70 @@ would ask about, and opening an app, a folder or music, is asked over the
 time, it is declined and written to the run's log, and the answer says what it
 would have done. <code>vibe run</code> at a terminal asks you instead, unless you give it
 <code>--unattended</code>.</p>
+<p><strong>An allow list says what a routine may do without asking.</strong> Each rule names a
+tool, and can narrow it to one command or one folder:</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>rule</th>
+<th>lets the routine</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>write_file</code></td>
+<td>use the whole tool, with any arguments</td>
+</tr>
+<tr>
+<td><code>write_file:~/notes</code></td>
+<td>write inside <code>~/notes</code> (also <code>edit_file:</code>, and <code>move_file:</code> with both ends inside)</td>
+</tr>
+<tr>
+<td><code>bash:git -C ~/notes pull</code></td>
+<td>run exactly this command</td>
+</tr>
+<tr>
+<td><code>bash:ls *</code></td>
+<td>run this command with any arguments after it</td>
+</tr>
+<tr>
+<td><code>desktop_action:screenshot</code>, <code>desktop_setting:KEY</code></td>
+<td>do one action, or change one setting</td>
+</tr>
+<tr>
+<td><code>desktop_open</code>, <code>play_music</code></td>
+<td>open apps, folders and music</td>
+</tr>
+<tr>
+<td><code>mcp:SERVER</code>, <code>mcp__SERVER__TOOL</code></td>
+<td>use every tool of an MCP server, or one</td>
+</tr>
+</tbody>
+</table></div>
+<div class="hl"><pre><span></span><code>vibe<span class="w"> </span>routine<span class="w"> </span>add<span class="w"> </span>notes<span class="w"> </span>daily<span class="w"> </span><span class="s2">"write today's summary to ~/notes/today.md"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--allow<span class="w"> </span>write_file:~/notes
+vibe<span class="w"> </span>routine<span class="w"> </span>allow<span class="w"> </span>notes<span class="w"> </span><span class="s2">"bash:git -C ~/notes pull"</span>
+vibe<span class="w"> </span>routine<span class="w"> </span>disallow<span class="w"> </span>notes<span class="w"> </span>--all
+</code></pre></div>
+
+<p>An allowed action runs without a question, in the chat app or anywhere else,
+and is logged as <code>allowed</code> with the rule that let it. A command rule never
+matches a command line containing <code>;</code> <code>&amp;</code> <code>|</code> <code>`</code> <code>$</code> <code>(</code> <code>)</code> <code>&lt;</code> <code>&gt;</code> or a
+line break, and a folder rule compares real paths, so a symlink out of the
+folder is outside it. <code>bash:CMD *</code> allows any arguments, including ones that
+change what the command does; prefer the exact form. <code>vibe run --allow RULE</code>
+gives one run an allow list.</p>
 <p>Each run is one job for the spending limits: <code>--budget</code> replaces the per-job
 limit for that routine, and the day limit applies as always. While a game is
 running, a routine on the local model is skipped, and one on a cloud backend
 runs without a notification. Routines run while you are logged in; a run missed
-while the computer was off happens once at the next login.</p>
-<p>In the chat window, <strong>☰ ▸ Routines</strong> lists the routines and their recent runs.
-<code>/routine</code> and <code>/jobs</code> do what the commands do, and <code>/routine run &lt;name&gt;</code>
-starts a routine in the background.</p>
+while the computer was off happens once at the next login. <code>vibe routine linger
+on</code> keeps them running while you are logged out, and after a restart before
+anyone logs in; <code>vibe routine linger off</code> turns that off again.</p>
+<p>In the chat window, <strong>☰ ▸ Routines</strong> lists the routines and their recent runs,
+starts an allow rule (<strong>Allow a routine…</strong>), and turns <strong>Run while logged out</strong>
+on and off. <code>/routine</code> and <code>/jobs</code> do what the commands do, and <code>/routine run
+&lt;name&gt;</code> starts a routine in the background.</p>
 <h2 id="crew">Crew</h2>
 <div class="hl"><pre><span></span><code>vibe<span class="w"> </span>crew<span class="w"> </span>presets<span class="w">                    </span><span class="c1"># researcher, coder, reviewer, writer</span>
 vibe<span class="w"> </span>crew<span class="w"> </span>add<span class="w"> </span>researcher<span class="w"> </span>--preset<span class="w"> </span>researcher<span class="w"> </span>--provider<span class="w"> </span>openrouter
@@ -527,7 +585,8 @@ phone, a routine, and <code>vibe run --unattended</code>. The question names the
 shows the command, or the file and the start of its contents, with <strong>Allow</strong> and
 <strong>Decline</strong>; writing <code>yes</code> or <code>no</code> answers it too. No answer within 10 minutes
 (<code>--wait</code>) is a no. With no chat app paired, or its listener not running, the
-action is declined and logged.</p>
+action is declined and logged. What a routine's <a href="#routines">allow list</a> names is
+never asked.</p>
 <p>A routine's result is sent to the chat when it ends: every result (the
 default), only the ones that did not finish (<code>--reports failures</code>), or none.</p>
 <div class="table-scroll"><table>
