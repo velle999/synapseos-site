@@ -64,6 +64,7 @@
 <li><a href="#workflows">Workflows</a></li>
 <li><a href="#xp-and-levels">XP and levels</a></li>
 <li><a href="#mcp-servers">MCP servers</a></li>
+<li class="sub"><a href="#servers-you-sign-in-to">Servers you sign in to</a></li>
 <li><a href="#skills">Skills</a></li>
 <li><a href="#chat-app">Chat app</a></li>
 <li><a href="#what-it-can-touch">What it can touch</a></li>
@@ -159,7 +160,7 @@ confirmations.</p>
 </tr>
 <tr>
 <td><code>vibe mcp</code></td>
-<td>MCP servers whose tools it may use — <code>add NAME -- COMMAND…</code> or <code>--url URL</code>, <code>import FILE</code>, <code>tools</code>, <code>allow</code>, <code>ask</code>, <code>on</code>, <code>off</code>, <code>timeout</code>, <code>log</code>, <code>rm</code></td>
+<td>MCP servers whose tools it may use — <code>add NAME -- COMMAND…</code> or <code>--url URL</code> (<code>--sse</code>, <code>--oauth</code>), <code>import FILE</code>, <code>login</code>, <code>logout</code>, <code>tools</code>, <code>allow</code>, <code>ask</code>, <code>on</code>, <code>off</code>, <code>timeout</code>, <code>log</code>, <code>rm</code></td>
 </tr>
 <tr>
 <td><code>vibe skill</code></td>
@@ -557,6 +558,10 @@ who is waiting for your answer; <a href="/wiki/Chibi">Chibi</a> draws the same a
 <div class="hl"><pre><span></span><code>vibe<span class="w"> </span>mcp<span class="w"> </span>add<span class="w"> </span>files<span class="w"> </span>--<span class="w"> </span>npx<span class="w"> </span>-y<span class="w"> </span>@modelcontextprotocol/server-filesystem<span class="w"> </span>~/Documents
 vibe<span class="w"> </span>mcp<span class="w"> </span>add<span class="w"> </span>search<span class="w"> </span>--env<span class="w"> </span><span class="nv">API_KEY</span><span class="o">=</span>…<span class="w"> </span>--<span class="w"> </span>uvx<span class="w"> </span>some-mcp-server
 vibe<span class="w"> </span>mcp<span class="w"> </span>add<span class="w"> </span>remote<span class="w"> </span>--url<span class="w"> </span>https://example.com/mcp<span class="w"> </span>--header<span class="w"> </span><span class="s2">"Authorization: Bearer …"</span>
+vibe<span class="w"> </span>mcp<span class="w"> </span>add<span class="w"> </span>older<span class="w"> </span>--url<span class="w"> </span>https://example.com/sse<span class="w"> </span>--sse<span class="w">    </span><span class="c1"># the older SSE transport</span>
+vibe<span class="w"> </span>mcp<span class="w"> </span>add<span class="w"> </span>notes<span class="w"> </span>--url<span class="w"> </span>https://example.com/mcp<span class="w"> </span>--oauth<span class="w">  </span><span class="c1"># a server you sign in to</span>
+vibe<span class="w"> </span>mcp<span class="w"> </span>login<span class="w"> </span>notes<span class="w">                 </span><span class="c1"># sign in, in the browser</span>
+vibe<span class="w"> </span>mcp<span class="w"> </span><span class="nb">logout</span><span class="w"> </span>notes<span class="w">                </span><span class="c1"># forget the sign-in</span>
 vibe<span class="w"> </span>mcp<span class="w"> </span>import<span class="w"> </span>~/.config/Claude/claude_desktop_config.json
 vibe<span class="w"> </span>mcp<span class="w"> </span>tools<span class="w"> </span>files<span class="w">                 </span><span class="c1"># connect, and list its tools</span>
 vibe<span class="w"> </span>mcp<span class="w"> </span>allow<span class="w"> </span>files<span class="w"> </span>read_file<span class="w"> </span>list_directory<span class="w">   </span><span class="c1"># these run without asking</span>
@@ -566,7 +571,7 @@ vibe<span class="w"> </span>mcp<span class="w"> </span>log<span class="w"> </spa
 </code></pre></div>
 
 <p>An MCP server either runs on this computer (a command) or at a URL
-(Streamable HTTP). The servers are kept in <code>~/.config/synui/ai/mcp.json</code>, in
+(Streamable HTTP, or the older SSE transport with <code>--sse</code>). The servers are kept in <code>~/.config/synui/ai/mcp.json</code>, in
 the same <code>mcpServers</code> format Claude Desktop and Claude Code use, so
 <code>vibe mcp import</code> takes their config files. MCP needs <code>python-mcp</code>
 (<code>sudo pacman -S python-mcp</code>).</p>
@@ -576,12 +581,27 @@ you first, in the window or over the chat app, until you allow it with
 <code>vibe mcp allow</code>. A server started here gets <code>HOME</code>, <code>PATH</code> and the <code>--env</code>
 values you give it, and none of vibe's API keys. Put a server's key in
 <code>--env</code> or <code>--header</code>; <code>vibe mcp</code> lists their names, never their values.</p>
+<h3 id="servers-you-sign-in-to">Servers you sign in to</h3>
+<p>A server that signs in with OAuth is added with <code>--oauth</code>, and
+<code>vibe mcp login NAME</code> opens the browser to sign in. vibe registers itself
+with the server; for one that does not allow that, give the client you
+registered with <code>--client-id ID</code>, and <code>--client-secret</code> if it has one (vibe
+asks for the secret). The sign-in comes back to <code>http://127.0.0.1:8738/callback</code>,
+or another port set as <code>"callback_port"</code> in the server's <code>"oauth"</code> settings.</p>
+<p>The tokens are kept in a file only you can read, and renewed as they expire,
+so routines and chat-app jobs keep using the server. When a server needs you
+to sign in again, its tools are left out and <code>vibe mcp</code> says
+<code>not signed in</code>; nothing opens a browser except <code>vibe mcp login</code>. A server
+that answers 401 without <code>--oauth</code> is told the same way: sign in, or give a
+key with <code>--header</code>.</p>
 <p>On the local model, the tools of your servers share its context with the
 conversation: they may take a quarter of it, and the answer says when some
 were left out. Switch off the servers a task does not need, or use a cloud
 backend.</p>
 <p>In the chat window, <strong>☰ ▸ MCP servers</strong> lists them and <code>/mcp</code> does what the
-command does. A crew member's <code>--tools</code> takes <code>mcp</code> (every server's tools) or
+command does; <code>/mcp login NAME</code> shows the sign-in address in the chat while
+the browser is open. A client secret is typed in a terminal, not in the
+window. A crew member's <code>--tools</code> takes <code>mcp</code> (every server's tools) or
 <code>mcp:&lt;server&gt;</code>; a member with no <code>--tools</code> gets them all.</p>
 <h2 id="skills">Skills</h2>
 <div class="hl"><pre><span></span><code>vibe<span class="w"> </span>skill<span class="w"> </span>new<span class="w"> </span>release-notes<span class="w"> </span><span class="s2">"Write release notes from git log. Use when asked for a changelog."</span>
