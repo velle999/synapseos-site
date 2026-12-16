@@ -150,7 +150,7 @@ confirmations.</p>
 </tr>
 <tr>
 <td><code>vibe channel</code></td>
-<td>the chat app — <code>add telegram</code>, <code>pair</code>, <code>set --reports all|failures|none --wait &lt;min&gt;</code>, <code>test</code>, <code>unpair</code>, <code>rm</code></td>
+<td>the chat app — <code>add telegram|discord|slack</code>, <code>manifest slack</code>, <code>pair</code>, <code>set --reports all|failures|none --wait &lt;min&gt;</code>, <code>test</code>, <code>unpair</code>, <code>rm</code></td>
 </tr>
 <tr>
 <td><code>vibe host [name|local]</code></td>
@@ -297,21 +297,45 @@ a game is running, a member on the local model is not started.</p>
 <p>In the chat window, <strong>☰ ▸ Crew</strong> lists the crew and the presets, and <code>/crew</code>
 does what the command does.</p>
 <h2 id="chat-app">Chat app</h2>
-<div class="hl"><pre><span></span><code>vibe<span class="w"> </span>channel<span class="w"> </span>add<span class="w"> </span>telegram<span class="w">     </span><span class="c1"># the bot's token from @BotFather; prints a pairing code</span>
+<p>Telegram, Discord or Slack, one of them at a time.</p>
+<div class="hl"><pre><span></span><code>vibe<span class="w"> </span>channel<span class="w"> </span>add<span class="w"> </span>telegram<span class="w">     </span><span class="c1"># a Telegram bot's token; prints a pairing code</span>
+vibe<span class="w"> </span>channel<span class="w"> </span>add<span class="w"> </span>discord<span class="w">      </span><span class="c1"># a Discord bot's token; prints a link and a pairing code</span>
+vibe<span class="w"> </span>channel<span class="w"> </span>add<span class="w"> </span>slack<span class="w">        </span><span class="c1"># a Slack app's two tokens; prints a pairing code</span>
+vibe<span class="w"> </span>channel<span class="w"> </span>manifest<span class="w"> </span>slack<span class="w">   </span><span class="c1"># the Slack app's manifest, to paste into Slack</span>
 vibe<span class="w"> </span>channel<span class="w">                  </span><span class="c1"># the bot, who is paired, whether the listener is running</span>
 vibe<span class="w"> </span>channel<span class="w"> </span>pair<span class="w">             </span><span class="c1"># a new code, to pair another account</span>
 vibe<span class="w"> </span>channel<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--reports<span class="w"> </span>failures<span class="w"> </span>--wait<span class="w"> </span><span class="m">15</span>
 vibe<span class="w"> </span>channel<span class="w"> </span><span class="nb">test</span><span class="w">             </span><span class="c1"># a message to every paired account</span>
-vibe<span class="w"> </span>channel<span class="w"> </span>rm<span class="w">               </span><span class="c1"># forget the bot and its token, and stop the listener</span>
+vibe<span class="w"> </span>channel<span class="w"> </span>rm<span class="w">               </span><span class="c1"># forget the bot and its tokens, and stop the listener</span>
 </code></pre></div>
 
-<p>Make a bot in Telegram with @BotFather (<code>/newbot</code>) and give its token to
-<code>vibe channel add telegram</code>. It checks the token with Telegram, keeps it in the
-keyring (or in <code>~/.config/synui/ai/telegram.key</code>, mode 0600, where there is no
-keyring), starts <code>vibe-channel.service</code>, and prints a code. Within 10 minutes,
-send <code>/pair &lt;code&gt;</code> to the bot from your phone, or open the link it prints. The
+<ul>
+<li><strong>Telegram:</strong> make a bot with @BotFather (<code>/newbot</code>) and give its token to
+  <code>vibe channel add telegram</code>. Within 10 minutes, send <code>/pair &lt;code&gt;</code> to the
+  bot from your phone, or open the link it prints.</li>
+<li><strong>Discord:</strong> at discord.com/developers/applications, make a <strong>New
+  Application</strong>, then <strong>Bot ▸ Reset Token</strong>, and give the token to <code>vibe
+  channel add discord</code>. Open the link it prints to add the bot to a server you
+  are in — Discord lets you message a bot only when you share a server with
+  it. Then send the bot <code>/pair &lt;code&gt;</code> in a direct message. The commands are
+  in Discord's command menu.</li>
+<li><strong>Slack:</strong> at api.slack.com/apps, choose <strong>Create New App ▸ From a
+  manifest</strong> and paste what <code>vibe channel manifest slack</code> prints. Install the
+  app to the workspace and copy its <strong>Bot User OAuth Token</strong> (<code>xoxb-…</code>). Under
+  <strong>Basic Information ▸ App-Level Tokens</strong>, generate a token with the
+  <code>connections:write</code> scope (<code>xapp-…</code>). Give both to <code>vibe channel add slack</code>,
+  then type <code>/vibe pair &lt;code&gt;</code> in Slack. In Slack every command is <code>/vibe</code>
+  and a word: <code>/vibe status</code>, <code>/vibe stop</code>.</li>
+</ul>
+<p>Discord and Slack need <code>python-websockets</code> (<code>sudo pacman -S
+python-websockets</code>). Connecting an app replaces the one before, and forgets
+its paired accounts.</p>
+<p><code>add</code> checks the token with the app, keeps it in the keyring (or in
+<code>~/.config/synui/ai/&lt;app&gt;.key</code>, mode 0600, where there is no keyring), starts
+<code>vibe-channel.service</code>, and prints a code that works for 10 minutes. The
 account that sends the code becomes an owner. The bot answers its owners in a
-private chat and nobody else, and ignores group chats.</p>
+private chat and nobody else, and ignores group chats and server channels.
+Give each computer a bot of its own.</p>
 <p><strong>Send the bot a task in plain words</strong>; the answer comes back as a reply. Each
 task is a job of its own (<code>vibe jobs</code> lists it as <code>chat</code>), in Agent mode, under
 the same spending limits. A task carries on from the last six in the chat;
@@ -361,11 +385,13 @@ default), only the ones that did not finish (<code>--reports failures</code>), o
 </tr>
 </tbody>
 </table></div>
-<p>The listener runs while you are logged in. Telegram's servers carry every
+<p>In Slack these are <code>/vibe status</code>, <code>/vibe jobs</code> and so on.</p>
+<p>The listener runs while you are logged in. The app's servers carry every
 message, including the commands and file contents a question shows.</p>
 <p>In the chat window, <strong>☰ ▸ Chat app</strong> shows the setup, connects a bot
-(<code>/channel add telegram &lt;token&gt;</code>) and makes a pairing code; <code>/channel</code> does
-what the command does.</p>
+(<code>/channel add telegram &lt;token&gt;</code>, <code>/channel add discord &lt;token&gt;</code> or <code>/channel
+add slack &lt;bot-token&gt; &lt;app-token&gt;</code>), shows the Slack manifest and makes a
+pairing code; <code>/channel</code> does what the command does.</p>
 <h2 id="what-it-can-touch">What it can touch</h2>
 <p>Alongside the file and shell tools it has always had:</p>
 <ul>
