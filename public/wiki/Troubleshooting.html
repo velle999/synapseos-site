@@ -109,6 +109,7 @@
 <li class="sub"><a href="#pressing-ctrld-in-a-terminal-opens-another-terminal">Pressing Ctrl+D in a terminal opens another terminal</a></li>
 <li class="sub"><a href="#the-package-manager-will-not-remove-kitty">The package manager will not remove kitty</a></li>
 <li class="sub"><a href="#a-usb-stick-will-not-format-or-comes-back-read-only">A USB stick will not format, or comes back read-only</a></li>
+<li class="sub"><a href="#a-copied-partition-mounts-but-its-files-will-not-open">A copied partition mounts, but its files will not open</a></li>
 <li class="sub"><a href="#an-app-that-needs-root-does-nothing-when-launched-from-the-menu">An app that needs root does nothing when launched from the menu</a></li>
 <li class="sub"><a href="#a-folder-opens-in-the-wrong-application">A folder opens in the wrong application</a></li>
 <li class="sub"><a href="#open-with-is-empty-in-dolphin-and-every-file-opens-the-chooser">&quot;Open With&quot; is empty in Dolphin and every file opens the chooser</a></li>
@@ -131,7 +132,7 @@
       <p class="eyebrow">Using it</p>
       <h1>Troubleshooting</h1>
       <p class="wiki-meta">
-        <a href="https://github.com/velle999/SYNAPSE/wiki/Troubleshooting/_edit" rel="noopener">Edit on GitHub</a> &middot; last edited <time datetime="2026-10-26">2026-10-26</time>
+        <a href="https://github.com/velle999/SYNAPSE/wiki/Troubleshooting/_edit" rel="noopener">Edit on GitHub</a> &middot; last edited <time datetime="2026-12-17">2026-12-17</time>
       </p>
 
       <div class="wiki-body">
@@ -599,6 +600,23 @@ saying why. Both are gone — the last <code>--hold</code> pin moved to <code>sy
 <p>A stick you format now also <strong>belongs to you</strong> afterwards: <code>mkfs</code> runs as root
 through polkit, so the new filesystem's root directory used to be root-owned and
 the drive came back mounted and unwritable to whoever had just formatted it.</p>
+<h3 id="a-copied-partition-mounts-but-its-files-will-not-open">A copied partition mounts, but its files will not open</h3>
+<p>The copy stopped part way. A copy starts at the beginning of the source, so by
+the time it reaches a part it cannot read, the destination already holds the
+source's filesystem tables and folder list, and everything after that point is
+whatever was on the destination before. It mounts and the folders look right;
+the files are garbage.</p>
+<p><code>syn-disks</code> wipes the destination when a copy fails and says how far it got. A
+copy made by a version before 0.1.0-26 can still be one of these: format it and
+copy again. If the source has parts that cannot be read, use <strong>rescue mode</strong>:</p>
+<div class="hl"><pre><span></span><code>syn-disks<span class="w"> </span>copypart<span class="w"> </span>/dev/sdb1<span class="w"> </span>/dev/sdc1<span class="w"> </span>--rescue<span class="w"> </span>--yes
+</code></pre></div>
+
+<p>or choose <em>Rescue mode</em> in the copy dialogue. It needs <code>ddrescue</code>. It copies
+around what cannot be read, fills those parts with zeros and says how much was
+lost; on a failing drive it can take hours. Check the copy's filesystem before
+trusting it (<code>sudo fsck -n /dev/sdc1</code>, unmounted), and copy the files you need
+off it.</p>
 <h3 id="an-app-that-needs-root-does-nothing-when-launched-from-the-menu">An app that needs root does nothing when launched from the menu</h3>
 <p>Nothing appears and nothing errors, because there is no terminal to print to.
 Two usual causes: no polkit authentication agent in the session to prompt you,
