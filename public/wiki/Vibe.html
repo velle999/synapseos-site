@@ -72,6 +72,7 @@
 <li><a href="#skills">Skills</a></li>
 <li><a href="#chat-app">Chat app</a></li>
 <li><a href="#what-it-can-touch">What it can touch</a></li>
+<li class="sub"><a href="#pictures-in-replies">Pictures in replies</a></li>
 <li><a href="#the-confirmation-gate">The confirmation gate</a></li>
 <li><a href="#modes">Modes</a></li>
 <li><a href="#requests-that-never-reach-a-model">Requests that never reach a model</a></li>
@@ -779,8 +780,13 @@ its paired accounts.</p>
 account that sends the code becomes an owner. The bot answers its owners in a
 private chat and nobody else, and ignores group chats and server channels.
 Give each computer a bot of its own.</p>
-<p><strong>Send the bot a task in plain words</strong>; the answer comes back as a reply. Each
-task is a job of its own (<code>vibe jobs</code> lists it as <code>chat</code>), in Agent mode, under
+<p><strong>Send the bot a task in plain words</strong>; the answer comes back as a reply. A
+chart or picture in the answer comes first, as a photo; a routine's report
+sends its pictures after the report. A chart needs <code>librsvg</code> to become a photo,
+and is sent as text without it. In Slack a picture needs the <code>files:write</code>
+scope, which apps made from the manifest before vibe 63 lack: add it under
+<strong>OAuth &amp; Permissions ▸ Scopes</strong> and reinstall the app. Until then, charts
+arrive as text. Each task is a job of its own (<code>vibe jobs</code> lists it as <code>chat</code>), in Agent mode, under
 the same spending limits. A task carries on from the last six in the chat;
 <code>/new</code> starts afresh, and so do six hours without a message. <code>@researcher
 &lt;task&gt;</code> gives a task to a member of the <a href="#crew">crew</a>, or runs a
@@ -874,6 +880,10 @@ pairing code; <code>/channel</code> does what the command does.</p>
 <li><strong><code>system_info</code></strong> — what this machine actually is, read off /proc, the DMI
   tables, <code>lspci</code> and <code>nvidia-smi</code>. A field it cannot read is left out rather
   than filled in.</li>
+<li><strong><code>draw_chart</code></strong> — a chart under the answer: bars, a line over time, or how
+  one whole splits up. See <a href="#pictures-in-replies">Pictures in replies</a>.</li>
+<li><strong><code>show_image</code></strong> — an image file from this machine (PNG, JPEG, GIF, WebP or
+  SVG), under the answer.</li>
 <li><strong><code>dispatch</code></strong> — a task for a member of the <a href="#crew">crew</a>, offered once there
   is one.</li>
 <li><strong><code>run_flow</code></strong> — a task carried through one of your <a href="#workflows">workflows</a>,
@@ -881,11 +891,20 @@ pairing code; <code>/channel</code> does what the command does.</p>
 <li><strong><code>use_skill</code></strong> — a <a href="#skills">skill</a>'s instructions, offered once there is one.</li>
 <li><strong><code>mcp__&lt;server&gt;__&lt;tool&gt;</code></strong> — the tools of your <a href="#mcp-servers">MCP servers</a>.</li>
 </ul>
+<h3 id="pictures-in-replies">Pictures in replies</h3>
+<p>When numbers compare or change, the assistant draws a chart under its answer,
+and it can show an image file from this machine. In the chat window the
+picture sits in the conversation, in the window's theme. <strong>Numbers</strong> lists the
+chart's values as text, and <strong>Open</strong> opens it full size. At the <code>vibe ❯</code> prompt
+the chart is printed as text, with the path of its file. A task from the
+<a href="#chat-app">chat app</a> gets the picture as a photo. The newest 300 pictures are
+kept in <code>~/.local/share/vibe/pictures</code>, and <code>vibe jobs show</code> lists a run's
+pictures.</p>
 <h2 id="the-confirmation-gate">The confirmation gate</h2>
 <p>The line is <strong>does it write</strong>, not <em>is it dangerous</em>. <code>bash</code>, <code>write_file</code>,
 <code>edit_file</code>, <code>desktop_action</code>, <code>desktop_setting</code> and <code>move_file</code> pause for a
 <strong>y / n / always</strong> prompt; <code>read_file</code>, <code>glob</code>, <code>grep</code>, <code>list_dir</code>,
-<code>desktop_open</code> and <code>system_info</code> never do. Every MCP tool asks until you
+<code>desktop_open</code>, <code>system_info</code>, <code>draw_chart</code> and <code>show_image</code> never do. Every MCP tool asks until you
 <code>vibe mcp allow</code> it; <code>use_skill</code> never does. <code>dispatch</code> and <code>run_flow</code> do not
 ask either: each tool a member reaches for passes the same gate, and the prompt
 names the member.
