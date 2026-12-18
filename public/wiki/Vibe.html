@@ -73,6 +73,7 @@
 <li><a href="#chat-app">Chat app</a></li>
 <li><a href="#what-it-can-touch">What it can touch</a></li>
 <li class="sub"><a href="#pictures-in-replies">Pictures in replies</a></li>
+<li class="sub"><a href="#sending-it-a-picture">Sending it a picture</a></li>
 <li><a href="#the-confirmation-gate">The confirmation gate</a></li>
 <li><a href="#modes">Modes</a></li>
 <li><a href="#requests-that-never-reach-a-model">Requests that never reach a model</a></li>
@@ -783,10 +784,13 @@ Give each computer a bot of its own.</p>
 <p><strong>Send the bot a task in plain words</strong>; the answer comes back as a reply. A
 chart or picture in the answer comes first, as a photo; a routine's report
 sends its pictures after the report. A chart needs <code>librsvg</code> to become a photo,
-and is sent as text without it. In Slack a picture needs the <code>files:write</code>
-scope, which apps made from the manifest before vibe 63 lack: add it under
-<strong>OAuth &amp; Permissions ▸ Scopes</strong> and reinstall the app. Until then, charts
-arrive as text. Each task is a job of its own (<code>vibe jobs</code> lists it as <code>chat</code>), in Agent mode, under
+and is sent as text without it. A photo sent to the bot is a task too: its
+caption is the words, and an album is one task. In Slack, sending a picture
+needs the <code>files:write</code> scope and receiving one needs <code>files:read</code>. Apps made
+from the manifest before vibe 63 lack <code>files:write</code>, and before vibe 64 lack
+<code>files:read</code>: add them under <strong>OAuth &amp; Permissions ▸ Scopes</strong> and reinstall the
+app. Until then, charts arrive as text, and a photo sent is answered as one
+that could not be fetched. Each task is a job of its own (<code>vibe jobs</code> lists it as <code>chat</code>), in Agent mode, under
 the same spending limits. A task carries on from the last six in the chat;
 <code>/new</code> starts afresh, and so do six hours without a message. <code>@researcher
 &lt;task&gt;</code> gives a task to a member of the <a href="#crew">crew</a>, or runs a
@@ -900,6 +904,18 @@ the chart is printed as text, with the path of its file. A task from the
 <a href="#chat-app">chat app</a> gets the picture as a photo. The newest 300 pictures are
 kept in <code>~/.local/share/vibe/pictures</code>, and <code>vibe jobs show</code> lists a run's
 pictures.</p>
+<h3 id="sending-it-a-picture">Sending it a picture</h3>
+<p>Drop a picture on the chat window, or type <code>/attach PATH</code>. It waits over the
+input until the next line is sent, and ✕ takes it off. Up to four go with one
+message, and a picture can go with no words. At the <code>vibe ❯</code> prompt it is
+<code>/attach PATH</code> and <code>/detach</code>; for one task, <code>vibe run --image PATH "…"</code>. A
+photo sent to the <a href="#chat-app">chat app</a>'s bot goes the same way. PNG, JPEG,
+GIF and WebP are taken.</p>
+<p>A model that can see is sent the picture itself, made smaller past 1568 pixels
+(with <code>python-pillow</code>, or ImageMagick). The local model, llama.cpp and Claude
+Code cannot see pictures: they are told one was sent, and where the file is,
+and the answer says so. The same happens when a cloud model refuses a picture.
+Pictures sent are kept in <code>~/.local/share/vibe/pictures/in</code>, the newest 100.</p>
 <h2 id="the-confirmation-gate">The confirmation gate</h2>
 <p>The line is <strong>does it write</strong>, not <em>is it dangerous</em>. <code>bash</code>, <code>write_file</code>,
 <code>edit_file</code>, <code>desktop_action</code>, <code>desktop_setting</code> and <code>move_file</code> pause for a
