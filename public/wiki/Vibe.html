@@ -58,6 +58,7 @@
 <p class="wiki-toc-h">On this page</p><ul>
 <li><a href="#running-it">Running it</a></li>
 <li><a href="#backends-and-what-they-cost">Backends and what they cost</a></li>
+<li class="sub"><a href="#usage-calendar">Usage calendar</a></li>
 <li><a href="#routines">Routines</a></li>
 <li><a href="#webhooks">Webhooks</a></li>
 <li><a href="#crew">Crew</a></li>
@@ -140,6 +141,10 @@ confirmations.</p>
 <tr>
 <td><code>vibe spend</code></td>
 <td>what the paid backends cost today, by provider and model — and <code>log</code>, <code>limit job|day &lt;usd|off&gt;</code>, <code>price &lt;provider&gt; &lt;model&gt; &lt;in&gt; &lt;out&gt;</code></td>
+</tr>
+<tr>
+<td><code>vibe usage</code></td>
+<td>a calendar of what was used, day by day — jobs, or <code>spend</code> or <code>tokens</code>; <code>--weeks N</code>, a day, <code>--json</code></td>
 </tr>
 <tr>
 <td><code>vibe run "&lt;task&gt;"</code></td>
@@ -262,6 +267,25 @@ beside it.</p>
 <p>In the chat window, <strong>☰ ▸ Backend</strong> lists the backends, sets the model and
 shows today's spend, and the header shows today's figure beside the model on a
 paid backend. <code>/spend</code>, <code>/model</code> and <code>/models</code> do what the commands do.</p>
+<h3 id="usage-calendar">Usage calendar</h3>
+<div class="hl"><pre><span></span><code>vibe<span class="w"> </span>usage<span class="w">                         </span><span class="c1"># jobs per day, the last 20 weeks</span>
+vibe<span class="w"> </span>usage<span class="w"> </span>spend<span class="w">                   </span><span class="c1"># what the paid backends cost per day</span>
+vibe<span class="w"> </span>usage<span class="w"> </span>tokens<span class="w"> </span>--weeks<span class="w"> </span><span class="m">8</span><span class="w">        </span><span class="c1"># their tokens, the last 8 weeks</span>
+vibe<span class="w"> </span>usage<span class="w"> </span><span class="m">2026</span>-12-16<span class="w">              </span><span class="c1"># one day (also: today, yesterday)</span>
+vibe<span class="w"> </span>usage<span class="w"> </span>--json
+</code></pre></div>
+
+<p>A calendar: a column a week, a row a weekday, darker for more, with the total
+and the busiest day under it. A job is a task carried out with <code>vibe run</code>, by a
+routine, a webhook or the chat app; a crew member's or a workflow step's part
+of a job is not counted again. Spend and tokens are the paid backends': the
+local model is not metered, and a conversation on it does not show. The week
+starts on the day your locale starts it on.</p>
+<p>In the chat window, <strong>☰ ▸ Backend ▸ Usage calendar…</strong> draws it: <strong>Jobs</strong>,
+<strong>Spend</strong> or <strong>Tokens</strong> above it, and pointing at a day says what it was.
+Today is ringed; on <strong>Spend</strong>, a day over the daily limit is ringed in amber.
+The spending limits are a card under it, with <strong>Change limits…</strong>. <code>/usage</code> in
+the terminal and in the chat app prints the text calendar.</p>
 <h2 id="routines">Routines</h2>
 <div class="hl"><pre><span></span><code>vibe<span class="w"> </span>routine<span class="w"> </span>add<span class="w"> </span>morning<span class="w"> </span><span class="s2">"Mon..Fri 07:30"</span><span class="w"> </span><span class="s2">"what is on my list today, and what is overdue?"</span>
 vibe<span class="w"> </span>routine<span class="w"> </span>add<span class="w"> </span>tidy<span class="w"> </span><span class="s2">"Sun 21:00"</span><span class="w"> </span><span class="s2">"list what is in ~/Downloads, oldest first"</span><span class="w"> </span><span class="se">\</span>
@@ -809,6 +833,10 @@ default), only the ones that did not finish (<code>--reports failures</code>), o
 <tr>
 <td><code>/xp</code></td>
 <td>every agent's level</td>
+</tr>
+<tr>
+<td><code>/usage</code>, <code>/usage spend</code>, <code>/usage tokens</code></td>
+<td>the usage calendar, a character a day</td>
 </tr>
 <tr>
 <td><code>/learned</code></td>
