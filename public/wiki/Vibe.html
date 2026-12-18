@@ -67,6 +67,7 @@
 <li class="sub"><a href="#watching-a-run">Watching a run</a></li>
 <li class="sub"><a href="#drawing-one">Drawing one</a></li>
 <li><a href="#xp-and-levels">XP and levels</a></li>
+<li><a href="#quests">Quests</a></li>
 <li><a href="#learning-from-feedback">Learning from feedback</a></li>
 <li><a href="#mcp-servers">MCP servers</a></li>
 <li class="sub"><a href="#servers-you-sign-in-to">Servers you sign in to</a></li>
@@ -657,6 +658,42 @@ crew</code> shows each member's level. The ratings are kept in <code>jobs.db</co
 who is waiting for your answer; <a href="/wiki/Chibi">Chibi</a> draws the same around her.
 <code>vibe station --json</code> prints it as JSON. In the chat window, <strong>☰ ▸ Crew</strong> has
 <strong>Levels and XP</strong> and <strong>Working now</strong>.</p>
+<h2 id="quests">Quests</h2>
+<div class="hl"><pre><span></span><code>vibe<span class="w"> </span>goal<span class="w"> </span>add<span class="w"> </span><span class="s2">"Ship the photo site"</span><span class="w">     </span><span class="c1"># a goal</span>
+vibe<span class="w"> </span>quest<span class="w"> </span>add<span class="w"> </span><span class="s2">"Pick a generator"</span><span class="w"> </span>--task<span class="w"> </span><span class="s2">"Compare Hugo and Zola for a photo gallery"</span>
+vibe<span class="w"> </span>quest<span class="w"> </span>add<span class="w"> </span><span class="s2">"Write the index page"</span><span class="w"> </span>--done-when<span class="w"> </span>~/site/index.html
+vibe<span class="w"> </span>quest<span class="w">                              </span><span class="c1"># the active quest, and the open ones</span>
+vibe<span class="w"> </span>quest<span class="w"> </span>play<span class="w">                         </span><span class="c1"># hand it to the assistant</span>
+vibe<span class="w"> </span>quest<span class="w"> </span><span class="k">done</span><span class="w">                         </span><span class="c1"># finish it</span>
+vibe<span class="w"> </span>quest<span class="w"> </span>next<span class="w">                         </span><span class="c1"># make another one active</span>
+vibe<span class="w"> </span>quest<span class="w"> </span>suggest<span class="w">                      </span><span class="c1"># up to 3 next steps, from one model call</span>
+vibe<span class="w"> </span>quest<span class="w"> </span><span class="nb">set</span><span class="w"> </span><span class="m">12</span><span class="w"> </span>--task<span class="w"> </span><span class="s2">"…"</span><span class="w">            </span><span class="c1"># change the task or --done-when; "-" clears one</span>
+vibe<span class="w"> </span>quest<span class="w"> </span>drop<span class="w"> </span><span class="m">12</span><span class="w">                      </span><span class="c1"># take a step off its goal</span>
+</code></pre></div>
+
+<p>A quest is a step toward one of your goals. The steps of a goal are its
+quests: <code>vibe goal list</code> and <code>vibe quest</code> show the same steps, and finishing a
+quest ticks its step and moves the goal's progress. <code>--goal ID</code> puts a new
+quest on a goal other than the active quest's.</p>
+<p>One quest is active, and a new conversation opens on it:</p>
+<ul>
+<li>in the chat window, as a card with <strong>▶ Play</strong>, <strong>✓ Done</strong> and <strong>Next</strong>;</li>
+<li>at the <code>vibe ❯</code> prompt, as a line under the welcome and after <code>/reset</code>;</li>
+<li>in the <a href="#chat-app">chat app</a>, after <code>/new</code>, with the same three buttons.</li>
+</ul>
+<p><strong>Play</strong> hands the quest's task to the assistant, or the quest's own words
+when it has no task. When the run ends you are asked whether the quest is
+done: <strong>✓ Done</strong> finishes it, <strong>Not yet</strong> leaves it open. A quest with
+<code>--done-when PATH</code> says so when that file is there. Finishing a quest makes
+the same goal's next step active, then the first open step of another goal.</p>
+<p><code>vibe quest suggest</code> asks the model once for up to three next steps toward the
+active quest's goal (<code>--goal ID</code> for another) and adds them marked
+<strong>✦ suggested</strong>. Quests are proposed only when you ask.</p>
+<p>Quests give no XP. <code>vibe xp</code> and <code>/xp</code> show how many you have done and your
+daily quest streak: the days in a row with at least one done. The run that did
+the work is <a href="#xp-and-levels">rated</a> like any other.</p>
+<p><code>/quest</code> does the same in the chat window, at the prompt and in the chat app,
+and <strong>☰ ▸ Quest — the next step toward a goal</strong> shows it in the window.</p>
 <h2 id="learning-from-feedback">Learning from feedback</h2>
 <div class="hl"><pre><span></span><code>vibe<span class="w"> </span>rate<span class="w"> </span>down<span class="w"> </span>--say<span class="w"> </span><span class="s2">"too long, three bullets at most"</span><span class="w">   </span><span class="c1"># a rating, and what it should have done</span>
 vibe<span class="w"> </span>learn<span class="w">                              </span><span class="c1"># everything it has learned, newest first</span>
@@ -856,7 +893,11 @@ default), only the ones that did not finish or were not allowed something
 </tr>
 <tr>
 <td><code>/new</code></td>
-<td>start a fresh conversation</td>
+<td>start a fresh conversation, opening on the <a href="#quests">active quest</a></td>
+</tr>
+<tr>
+<td><code>/quest</code>, <code>/quest play</code>, <code>/quest done</code>, <code>/quest next</code></td>
+<td>the active quest, with <strong>▶ Play</strong>, <strong>✓ Done</strong> and <strong>Next</strong>; <code>/quest add STEP</code>, <code>/quest suggest</code></td>
 </tr>
 <tr>
 <td><code>/routines</code>, <code>/run NAME</code></td>
