@@ -65,6 +65,7 @@
 <li class="sub"><a href="#watching-a-run">Watching a run</a></li>
 <li class="sub"><a href="#drawing-one">Drawing one</a></li>
 <li><a href="#xp-and-levels">XP and levels</a></li>
+<li><a href="#learning-from-feedback">Learning from feedback</a></li>
 <li><a href="#mcp-servers">MCP servers</a></li>
 <li class="sub"><a href="#servers-you-sign-in-to">Servers you sign in to</a></li>
 <li><a href="#skills">Skills</a></li>
@@ -84,7 +85,7 @@
       <p class="eyebrow">Apps</p>
       <h1>Vibe</h1>
       <p class="wiki-meta">
-        <a href="https://github.com/velle999/SYNAPSE/wiki/Vibe/_edit" rel="noopener">Edit on GitHub</a> &middot; last edited <time datetime="2026-12-16">2026-12-16</time>
+        <a href="https://github.com/velle999/SYNAPSE/wiki/Vibe/_edit" rel="noopener">Edit on GitHub</a> &middot; last edited <time datetime="2026-12-18">2026-12-18</time>
       </p>
 
       <div class="wiki-body">
@@ -601,6 +602,46 @@ crew</code> shows each member's level. The ratings are kept in <code>jobs.db</co
 who is waiting for your answer; <a href="/wiki/Chibi">Chibi</a> draws the same around her.
 <code>vibe station --json</code> prints it as JSON. In the chat window, <strong>☰ ▸ Crew</strong> has
 <strong>Levels and XP</strong> and <strong>Working now</strong>.</p>
+<h2 id="learning-from-feedback">Learning from feedback</h2>
+<div class="hl"><pre><span></span><code>vibe<span class="w"> </span>rate<span class="w"> </span>down<span class="w"> </span>--say<span class="w"> </span><span class="s2">"too long, three bullets at most"</span><span class="w">   </span><span class="c1"># a rating, and what it should have done</span>
+vibe<span class="w"> </span>learn<span class="w">                              </span><span class="c1"># everything it has learned, newest first</span>
+vibe<span class="w"> </span>learn<span class="w"> </span>add<span class="w"> </span><span class="s2">"always answer in metric"</span><span class="w">                 </span><span class="c1"># a rule of your own</span>
+vibe<span class="w"> </span>learn<span class="w"> </span>show<span class="w"> </span><span class="m">12</span><span class="w">                      </span><span class="c1"># one lesson, and how later work is told it</span>
+vibe<span class="w"> </span>learn<span class="w"> </span>undo<span class="w"> </span><span class="m">12</span><span class="w">                      </span><span class="c1"># take back the last change to a lesson</span>
+vibe<span class="w"> </span>learn<span class="w"> </span>forget<span class="w"> </span><span class="m">12</span><span class="w">                    </span><span class="c1"># remove one (forget --all: every one)</span>
+vibe<span class="w"> </span>learn<span class="w"> </span>off<span class="w">                          </span><span class="c1"># learn nothing and use nothing; every lesson is kept</span>
+</code></pre></div>
+
+<p>A lesson is kept when you:</p>
+<ul>
+<li>rate a job: <strong>▲ Nailed it</strong> keeps "do it this way", <strong>▼ Missed</strong> keeps "do
+  it differently", with your own words when you give them;</li>
+<li>correct the last piece of work in your next line: "you forgot the footer",
+  "too long, three bullets", "No, the other folder";</li>
+<li>answer after <strong>▼ Missed</strong>: the next line you send is kept with that rating;</li>
+<li>state a rule: a line that starts with "from now on", "always" or "never", or
+  <code>vibe learn add</code>.</li>
+</ul>
+<p>A line that teaches something is still answered, so a correction also gets the
+work done again. A new task ("fix the broken login"), a question, a polite no
+("No, thanks."), "that's wrong" on its own, and a line that says not to
+remember it teach nothing.</p>
+<p>Every turn after that is told your lessons: the newest two, every rule, then
+the rest by age, and older ones that share words with what you asked. They are
+told as a record of what you said, and never allow anything the
+<a href="#the-confirmation-gate">confirmation gate</a> would not. <a href="#crew">Crew</a> members,
+workflow steps, routines and tasks from the <a href="#chat-app">chat app</a> are told them
+too.</p>
+<p>In the chat window a lesson shows as a card — green for keep doing, amber for
+avoid, the accent colour for a rule — with <strong>Undo</strong>. A turn told different
+lessons from the turn before shows <strong>◈ Briefed with your feedback</strong>, with
+<strong>Forget</strong> beside each one. <strong>☰ ▸ Learning ▸ What it has learned…</strong> lists every
+lesson with how often it has been used, <strong>Forget</strong>, and a box to add a rule;
+<strong>Learn from feedback</strong> turns learning on and off. In the terminal, <code>/rate down
+--say …</code> and <code>/learn</code> do the same. In the chat app a lesson comes back with an
+<strong>Undo</strong> button, <code>/learned</code> lists them and <code>/forget ID</code> drops one.
+<a href="/wiki/Chibi">Chibi</a> shows what was learned beside her. Lessons are kept in
+<code>jobs.db</code>.</p>
 <h2 id="mcp-servers">MCP servers</h2>
 <div class="hl"><pre><span></span><code>vibe<span class="w"> </span>mcp<span class="w"> </span>add<span class="w"> </span>files<span class="w"> </span>--<span class="w"> </span>npx<span class="w"> </span>-y<span class="w"> </span>@modelcontextprotocol/server-filesystem<span class="w"> </span>~/Documents
 vibe<span class="w"> </span>mcp<span class="w"> </span>add<span class="w"> </span>search<span class="w"> </span>--env<span class="w"> </span><span class="nv">API_KEY</span><span class="o">=</span>…<span class="w"> </span>--<span class="w"> </span>uvx<span class="w"> </span>some-mcp-server
@@ -768,6 +809,14 @@ default), only the ones that did not finish (<code>--reports failures</code>), o
 <tr>
 <td><code>/xp</code></td>
 <td>every agent's level</td>
+</tr>
+<tr>
+<td><code>/learned</code></td>
+<td>what your ratings and corrections taught it</td>
+</tr>
+<tr>
+<td><code>/forget ID</code></td>
+<td>forget one lesson, by its number from <code>/learned</code></td>
 </tr>
 </tbody>
 </table></div>
