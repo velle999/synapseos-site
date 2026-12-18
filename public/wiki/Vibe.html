@@ -61,6 +61,7 @@
 <li class="sub"><a href="#usage-calendar">Usage calendar</a></li>
 <li><a href="#routines">Routines</a></li>
 <li><a href="#webhooks">Webhooks</a></li>
+<li><a href="#e-stop">E-STOP</a></li>
 <li><a href="#crew">Crew</a></li>
 <li><a href="#workflows">Workflows</a></li>
 <li class="sub"><a href="#watching-a-run">Watching a run</a></li>
@@ -442,6 +443,29 @@ a LAN address so another machine can call it; anything that can reach that
 address can then try a token. <code>vibe hook listen default</code> puts it back.</p>
 <p>In the chat window, <strong>☰ ▸ Webhooks</strong> lists them and starts a new one;
 <code>/hook</code> does what the command does.</p>
+<h2 id="e-stop">E-STOP</h2>
+<div class="hl"><pre><span></span><code>vibe<span class="w"> </span>estop<span class="w">           </span><span class="c1"># stop every run now, and start none until resumed</span>
+vibe<span class="w"> </span>estop<span class="w"> </span>status<span class="w">    </span><span class="c1"># whether it holds</span>
+vibe<span class="w"> </span>resume<span class="w">          </span><span class="c1"># start work again</span>
+</code></pre></div>
+
+<p>E-STOP stops every run going: routines, webhooks' runs, tasks from the
+<a href="#chat-app">chat app</a>, <code>vibe run</code>, the <a href="#crew">crew</a> and
+<a href="#workflows">workflows</a>. A turn in the chat window stops at its next step.
+Until you resume, no run starts, and a routine turned on again is held too.</p>
+<p>"stop everything" typed in the chat window, at the <code>vibe ❯</code> prompt or to the
+chat app's bot does the same, and so do <code>/estop</code> and <strong>☰ ▸ E-STOP — stop
+everything</strong>. <strong>Resume</strong> in the window, <code>/resume</code> or "resume" ends it.</p>
+<p>While it holds:</p>
+<ul>
+<li>the chat window shows a red band under its title, with <strong>Resume</strong>;</li>
+<li>the chat app answers a task with how to resume, and <code>/status</code> says so;</li>
+<li>a webhook is answered <code>503</code>;</li>
+<li><code>vibe jobs</code> says so first, and a routine's run is listed as not run.</li>
+</ul>
+<p>Everyday requests that never reach a model, such as "open downloads", still
+work. The hold is kept in <code>~/.local/share/vibe/estop.json</code>, so it lasts
+through a restart.</p>
 <h2 id="crew">Crew</h2>
 <div class="hl"><pre><span></span><code>vibe<span class="w"> </span>crew<span class="w"> </span>presets<span class="w">                    </span><span class="c1"># researcher, coder, reviewer, writer</span>
 vibe<span class="w"> </span>crew<span class="w"> </span>add<span class="w"> </span>researcher<span class="w"> </span>--preset<span class="w"> </span>researcher<span class="w"> </span>--provider<span class="w"> </span>openrouter
@@ -825,6 +849,10 @@ default), only the ones that did not finish or were not allowed something
 <tr>
 <td><code>/stop</code>, <code>/stop ID</code></td>
 <td>stop the tasks and routines that are running</td>
+</tr>
+<tr>
+<td><code>/estop</code>, <code>/resume</code></td>
+<td><a href="#e-stop">E-STOP</a>: stop every run and start none until <code>/resume</code> ("stop everything" works too)</td>
 </tr>
 <tr>
 <td><code>/new</code></td>
