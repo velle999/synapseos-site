@@ -69,7 +69,7 @@
       <p class="eyebrow">Hacking on it</p>
       <h1>Cutting an ISO Release</h1>
       <p class="wiki-meta">
-        <a href="https://github.com/velle999/SYNAPSE/wiki/Cutting-an-ISO-Release/_edit" rel="noopener">Edit on GitHub</a> &middot; last edited <time datetime="2026-10-14">2026-10-14</time>
+        <a href="https://github.com/velle999/SYNAPSE/wiki/Cutting-an-ISO-Release/_edit" rel="noopener">Edit on GitHub</a> &middot; last edited <time datetime="2026-12-21">2026-12-21</time>
       </p>
 
       <div class="wiki-body">
@@ -139,8 +139,20 @@ regenerated.)</p>
 <a href="/wiki/Building-and-Packaging#the-version-model-read-this-before-you-bump-anything">the version model</a>.
 Bump the <code>pkgrel</code> of any component whose code changed.</p>
 <p><strong>3. Build</strong> (~20–30 min: compiles llama.cpp, downloads a ~4 GB GGUF, runs
-mkarchiso):</p>
-<div class="hl"><pre><span></span><code>sudo<span class="w"> </span>./archiso/build.sh<span class="w"> </span>--no-clean
+mkarchiso). Update the build host first, then build:</p>
+<div class="hl"><pre><span></span><code>sudo<span class="w"> </span>pacman<span class="w"> </span>-Syu
+syn-update<span class="w"> </span>apply
+sudo<span class="w"> </span>./archiso/build.sh<span class="w"> </span>--no-clean
+</code></pre></div>
+
+<p><code>build.sh</code> compiles every component against the build host's libraries, and the
+rest of the image comes from the mirror as it is during the build. After
+mkarchiso it checks every program in our packages against the image with
+<code>archiso/check-sonames.sh</code>. If one needs a library version the image does not
+carry, the build stops, lists each program and library, and writes no checksums
+or signature, so <code>publish-release.sh</code> refuses the image. To check any built
+image:</p>
+<div class="hl"><pre><span></span><code>./archiso/check-sonames.sh<span class="w"> </span>archiso/out/SynapseOS-&lt;ver&gt;-x86_64.iso
 </code></pre></div>
 
 <p><strong>The ISO is signed by default.</strong> Which key is named by
