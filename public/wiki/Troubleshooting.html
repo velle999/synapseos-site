@@ -333,7 +333,8 @@ confusing. See <a href="/wiki/Wallpapers#the-engine-cannot-survive-losing-its-su
 <h3 id="the-picker-doesnt-list-my-workshop-wallpapers">The picker doesn't list my Workshop wallpapers</h3>
 <p>In order:</p>
 <div class="hl"><pre><span></span><code>pacman<span class="w"> </span>-Q<span class="w"> </span>linux-wallpaperengine<span class="w">                      </span><span class="c1"># is the package installed?</span>
-ls<span class="w"> </span>~/.local/share/Steam/steamapps/common/wallpaper_engine/assets<span class="w">   </span><span class="c1"># is WE installed?</span>
+grep<span class="w"> </span><span class="s1">'"path"'</span><span class="w"> </span>~/.local/share/Steam/steamapps/libraryfolders.vdf<span class="w">   </span><span class="c1"># your Steam library folders</span>
+ls<span class="w"> </span>&lt;library&gt;/steamapps/common/wallpaper_engine/assets<span class="w">   </span><span class="c1"># is WE installed in one of them?</span>
 synui-wpengine<span class="w"> </span>list<span class="w">                                  </span><span class="c1"># does it see subscriptions?</span>
 </code></pre></div>
 

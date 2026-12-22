@@ -267,9 +267,11 @@ unticked at install time), build and install it with:</p>
 <li><strong>Steam</strong>, with <strong>Wallpaper Engine</strong> installed (the engine reads Wallpaper
   Engine's own <code>assets/</code> tree, which is not redistributable, so it stays where
   Steam put it), and</li>
-<li>at least one <strong>subscribed</strong> wallpaper in
-  <code>~/.local/share/Steam/steamapps/workshop/content/431960</code>.</li>
+<li>at least one <strong>subscribed</strong> wallpaper.</li>
 </ul>
+<p>Wallpaper Engine can be in any of your Steam library folders, on any drive. It
+is found through Steam's own list of them, so moving it with Steam's <strong>Move
+install folder</strong> needs no other change.</p>
 <p>With the package installed, subscribed wallpapers appear in the <code>Super</code>+<code>W</code>
 picker alongside the built-ins, and everything below is optional.</p>
 <h3 id="synui-wpengine"><code>synui-wpengine</code></h3>
@@ -354,7 +356,7 @@ restart without that line rather than a signal to a running process.</p>
 </tr>
 <tr>
 <td><code>STEAM_ROOT</code></td>
-<td>Non-default Steam library root</td>
+<td>Main Steam folder, if it is not <code>~/.local/share/Steam</code></td>
 </tr>
 </tbody>
 </table></div>
